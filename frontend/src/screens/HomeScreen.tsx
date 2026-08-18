@@ -48,7 +48,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigateToAnalysis,
   onNavigateToOnboarding,
 }) => {
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark, themeColors, toggleTheme } = useTheme();
   const [paywallVisible, setPaywallVisible] = useState(false);
   const [latestAnalysis, setLatestAnalysis] = useState<ContractAnalysisData | null>(null);
 
@@ -123,21 +123,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </View>
 
         {/* 2. Hero Score Section */}
-        <View style={styles.heroScore}>
+        <View style={[styles.heroScore, { backgroundColor: themeColors.surface.l1_card, borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
           <ScoreRadial score={contractScore} />
 
           <View style={styles.scoreMetadata}>
-            <Text style={styles.contractName} numberOfLines={1}>{contractName}</Text>
-            <Text style={styles.contractAddress}>Yerel Cihaz İncelemesi (TBK Uyumlu)</Text>
-            <Text style={styles.contractDate}>
-              {latestAnalysis ? `Analiz Tarihi: ${new Date().toLocaleDateString("tr-TR")}` : "Son Güncelleme: 17 Ağustos 2026"}
+            <Text style={[styles.contractName, { color: themeColors.text.primary }]} numberOfLines={1}>{contractName}</Text>
+            <Text style={[styles.contractAddress, { color: themeColors.text.secondary }]}>Yerel Cihaz İncelemesi (TBK Uyumlu)</Text>
+            <Text style={[styles.contractDate, { color: themeColors.text.tertiary }]}>
+              {latestAnalysis ? `Analiz Tarihi: ${new Date().toLocaleDateString("tr-TR")}` : "Son Güncelleme: 18 Ağustos 2026"}
             </Text>
           </View>
 
           {/* Contextual Tip */}
-          <View style={styles.contextualTip}>
-            <Lightbulb size={16} color={colors.brand.primary.light} />
-            <Text style={styles.contextualTipText}>
+          <View style={[styles.contextualTip, { backgroundColor: isDark ? "rgba(2, 132, 199, 0.15)" : "rgba(2, 132, 199, 0.08)" }]}>
+            <Lightbulb size={16} color={themeColors.brand.primary} />
+            <Text style={[styles.contextualTipText, { color: themeColors.brand.primary }]}>
               Tahliye taahhütnamesi ve muacceliyet maddeleri kiracı aleyhine emredici yasa maddelerine aykırılık teşkil edebilir.
             </Text>
           </View>
@@ -150,13 +150,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Yeni Sözleşme Tara"
             onPress={onNavigateToUpload}
-            style={styles.actionCard}
+            style={[styles.actionCard, { backgroundColor: themeColors.surface.l1_card, borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}
           >
-            <View style={styles.actionIconBox}>
-              <UploadCloud size={24} color={colors.brand.primary.light} />
+            <View style={[styles.actionIconBox, { backgroundColor: isDark ? "rgba(2, 132, 199, 0.15)" : "rgba(2, 132, 199, 0.08)" }]}>
+              <UploadCloud size={24} color={themeColors.brand.primary} />
             </View>
-            <Text style={styles.actionLabel}>Sözleşme Tara</Text>
-            <Text style={styles.actionDesc}>PDF veya fotoğraf yükle</Text>
+            <Text style={[styles.actionLabel, { color: themeColors.text.primary }]}>Sözleşme Tara</Text>
+            <Text style={[styles.actionDesc, { color: themeColors.text.secondary }]}>PDF veya metin yükle</Text>
           </Pressable>
 
           {/* Action 2: Ask Lawyer (PRO) */}
@@ -164,25 +164,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Avukata Danış"
             onPress={() => setPaywallVisible(true)}
-            style={styles.actionCard}
+            style={[styles.actionCard, { backgroundColor: themeColors.surface.l1_card, borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}
           >
             <View style={styles.proBadgeCard}>
               <Text style={styles.proBadgeCardText}>PRO</Text>
             </View>
-            <View style={styles.actionIconBox}>
-              <FileSearch size={24} color={colors.brand.primary.light} />
+            <View style={[styles.actionIconBox, { backgroundColor: isDark ? "rgba(2, 132, 199, 0.15)" : "rgba(2, 132, 199, 0.08)" }]}>
+              <FileSearch size={24} color={themeColors.brand.primary} />
             </View>
-            <Text style={styles.actionLabel}>Avukata Danış</Text>
-            <Text style={styles.actionDesc}>Hukuki uzman görüşü al</Text>
+            <Text style={[styles.actionLabel, { color: themeColors.text.primary }]}>Avukata Danış</Text>
+            <Text style={[styles.actionDesc, { color: themeColors.text.secondary }]}>Hukuki uzman görüşü al</Text>
           </Pressable>
         </View>
 
         {/* 4. Recent Analyses */}
         <View style={styles.recentAnalysesSection}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>İncelenen Maddeler</Text>
+            <Text style={[styles.sectionTitle, { color: themeColors.text.primary }]}>İncelenen Maddeler</Text>
             <Pressable onPress={() => onNavigateToAnalysis(latestAnalysis?.id || "demo-id")}>
-              <Text style={styles.viewAllText}>Tümünü Gör</Text>
+              <Text style={[styles.viewAllText, { color: themeColors.brand.primary }]}>Tümünü Gör</Text>
             </Pressable>
           </View>
 
@@ -235,9 +235,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </View>
 
         {/* Legal Disclaimer Footer Card */}
-        <View style={styles.disclaimerFooterCard}>
-          <ShieldAlert size={16} color="#DC2626" />
-          <Text style={styles.disclaimerFooterText}>
+        <View style={[styles.disclaimerFooterCard, isDark && { backgroundColor: "rgba(220, 38, 38, 0.15)", borderColor: "rgba(220, 38, 38, 0.3)" }]}>
+          <ShieldAlert size={16} color="#EF4444" />
+          <Text style={[styles.disclaimerFooterText, isDark && { color: "#FCA5A5" }]}>
             📌 YASAL BİLGİLENDİRME: Bu platform 1136 sayılı Avukatlık Kanunu kapsamında resmi hukuki danışmanlık hizmeti sunmamaktadır. Üretilen tüm analiz ve öneriler 6098 sayılı Türk Borçlar Kanunu standartlarında tamamen ön bilgilendirme amaçlıdır.
           </Text>
         </View>

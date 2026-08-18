@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { AlertTriangle, Check, FileText, Scale, ShieldAlert } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useTheme } from "../context/ThemeContext";
 import { colors } from "../tokens/colors";
 import { radius } from "../tokens/radius";
 import { spacing } from "../tokens/spacing";
@@ -23,6 +24,7 @@ export interface LegalDisclaimerScreenProps {
 }
 
 export const LegalDisclaimerScreen: React.FC<LegalDisclaimerScreenProps> = ({ onAccept }) => {
+  const { isDark, themeColors } = useTheme();
   const [isChecked, setIsChecked] = useState(false);
 
   const handleConfirm = async () => {
@@ -32,55 +34,59 @@ export const LegalDisclaimerScreen: React.FC<LegalDisclaimerScreenProps> = ({ on
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base }]}>
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
       >
         {/* Header Icon & Title */}
-        <View style={styles.headerIconWrapper}>
-          <Scale size={36} color={colors.brand.primary.light} />
+        <View style={[styles.headerIconWrapper, { backgroundColor: isDark ? "rgba(2, 132, 199, 0.2)" : "rgba(37, 99, 235, 0.08)" }]}>
+          <Scale size={36} color={themeColors.brand.primary} />
         </View>
 
-        <Text style={styles.headerTitle}>Hukuki Sorumluluk Reddi ve Bilgilendirme Beyanı</Text>
-        <Text style={styles.headerSubtitle}>
+        <Text style={[styles.headerTitle, { color: themeColors.text.primary }]}>Hukuki Sorumluluk Reddi ve Bilgilendirme Beyanı</Text>
+        <Text style={[styles.headerSubtitle, { color: themeColors.text.secondary }]}>
           Lütfen uygulamayı kullanmaya başlamadan önce aşağıdaki yasal şartları dikkatlice okuyunuz.
         </Text>
 
         {/* Disclaimer Text Box */}
-        <View style={styles.disclaimerBox}>
+        <View style={[styles.disclaimerBox, { backgroundColor: themeColors.surface.l1_card, borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
           <View style={styles.boxTitleRow}>
-            <ShieldAlert size={18} color="#DC2626" />
+            <ShieldAlert size={18} color="#EF4444" />
             <Text style={styles.boxTitle}>ÖNEMLİ YASAL UYARI</Text>
           </View>
 
-          <Text style={styles.disclaimerParagraph}>
-            <Text style={styles.boldText}>1. Resmi Avukatlık Hizmeti Değildir:</Text> Bu uygulama, 1136 sayılı Avukatlık Kanunu kapsamında resmi bir avukatlık, hukuki danışmanlık veya dava takip hizmeti <Text style={styles.boldText}>SUNMAMAKTADIR</Text>.
+          <Text style={[styles.disclaimerParagraph, { color: themeColors.text.secondary }]}>
+            <Text style={[styles.boldText, { color: themeColors.text.primary }]}>1. Resmi Avukatlık Hizmeti Değildir:</Text> Bu uygulama, 1136 sayılı Avukatlık Kanunu kapsamında resmi bir avukatlık, hukuki danışmanlık veya dava takip hizmeti <Text style={[styles.boldText, { color: "#EF4444" }]}>SUNMAMAKTADIR</Text>.
           </Text>
 
-          <Text style={styles.disclaimerParagraph}>
-            <Text style={styles.boldText}>2. Ön Bilgilendirme Amaçlıdır:</Text> Kira Sözleşme Mevzuat platformu tarafından üretilen tüm risk analizleri, puanlamalar, açıklamalar ve sözleşme revizyon önerileri; 6098 sayılı Türk Borçlar Kanunu ve ilgili mevzuat uyarınca yapay zeka algoritması tarafından üretilen <Text style={styles.boldText}>tamamen ön bilgilendirme ve rehberlik niteliğindedir</Text>.
+          <Text style={[styles.disclaimerParagraph, { color: themeColors.text.secondary }]}>
+            <Text style={[styles.boldText, { color: themeColors.text.primary }]}>2. Ön Bilgilendirme Amaçlıdır:</Text> Kira Sözleşme Mevzuat platformu tarafından üretilen tüm risk analizleri, puanlamalar, açıklamalar ve sözleşme revizyon önerileri; 6098 sayılı Türk Borçlar Kanunu ve ilgili mevzuat uyarınca yapay zeka algoritması tarafından üretilen <Text style={[styles.boldText, { color: themeColors.text.primary }]}>tamamen ön bilgilendirme ve rehberlik niteliğindedir</Text>.
           </Text>
 
-          <Text style={styles.disclaimerParagraph}>
-            <Text style={styles.boldText}>3. Sorumluluk Sınırı:</Text> Uygulama üzerinden elde edilen bilgilere dayanılarak taraflar arasında imzalanan sözleşmelerden, alınan kararlardan, feragatlerden veya doğabilecek maddi/manevi zararlardan uygulama geliştiricileri ve platform hukuki veya cezai olarak <Text style={styles.boldText}>sorumlu tutulamaz</Text>.
+          <Text style={[styles.disclaimerParagraph, { color: themeColors.text.secondary }]}>
+            <Text style={[styles.boldText, { color: themeColors.text.primary }]}>3. Sorumluluk Sınırı:</Text> Uygulama üzerinden elde edilen bilgilere dayanılarak taraflar arasında imzalanan sözleşmelerden, alınan kararlardan, feragatlerden veya doğabilecek maddi/manevi zararlardan uygulama geliştiricileri ve platform hukuki veya cezai olarak <Text style={[styles.boldText, { color: "#EF4444" }]}>sorumlu tutulamaz</Text>.
           </Text>
 
-          <Text style={styles.disclaimerParagraph}>
-            <Text style={styles.boldText}>4. Uzman Tavsiyesi:</Text> Resmi mahkeme süreçlerinde, ihtarname çekme işlemlerinde veya tahliye davalarında yetkili bir avukattan profesyonel hukuki destek almanız önemle tavsiye olunur.
+          <Text style={[styles.disclaimerParagraph, { color: themeColors.text.secondary }]}>
+            <Text style={[styles.boldText, { color: themeColors.text.primary }]}>4. Uzman Tavsiyesi:</Text> Resmi mahkeme süreçlerinde, ihtarname çekme işlemlerinde veya tahliye davalarında yetkili bir avukattan profesyonel hukuki destek almanız önemle tavsiye olunur.
           </Text>
         </View>
 
         {/* Interactive Checkbox */}
         <TouchableOpacity
           activeOpacity={0.8}
-          style={[styles.checkboxContainer, isChecked && styles.checkboxContainerActive]}
+          style={[
+            styles.checkboxContainer,
+            { backgroundColor: isDark ? "rgba(255,255,255,0.05)" : colors.surface.inset.light, borderColor: isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.06)" },
+            isChecked && { borderColor: themeColors.brand.primary, backgroundColor: isDark ? "rgba(2, 132, 199, 0.15)" : "#EFF6FF" },
+          ]}
           onPress={() => setIsChecked(!isChecked)}
         >
-          <View style={[styles.checkbox, isChecked && styles.checkboxChecked]}>
+          <View style={[styles.checkbox, isChecked && { backgroundColor: themeColors.brand.primary, borderColor: themeColors.brand.primary }]}>
             {isChecked && <Check size={16} color="#FFFFFF" />}
           </View>
-          <Text style={styles.checkboxLabel}>
+          <Text style={[styles.checkboxLabel, { color: themeColors.text.primary }]}>
             Yukarıdaki yasal sorumluluk reddi beyanını okudum; uygulamanın yalnızca ön bilgilendirme amaçlı olduğunu, resmi bir hukuki danışmanlık yerine geçmediğini ve tüm sorumluluğun tarafıma ait olduğunu kabul ediyorum.
           </Text>
         </TouchableOpacity>
@@ -89,7 +95,11 @@ export const LegalDisclaimerScreen: React.FC<LegalDisclaimerScreenProps> = ({ on
         <TouchableOpacity
           activeOpacity={0.85}
           disabled={!isChecked}
-          style={[styles.acceptButton, !isChecked && styles.acceptButtonDisabled]}
+          style={[
+            styles.acceptButton,
+            { backgroundColor: themeColors.brand.primary },
+            !isChecked && { backgroundColor: themeColors.surface.disabled },
+          ]}
           onPress={handleConfirm}
         >
           <Text style={styles.acceptButtonText}>Kabul Ediyorum ve Başla</Text>

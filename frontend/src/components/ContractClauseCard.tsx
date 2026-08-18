@@ -2,9 +2,11 @@
 
 import React, { useState } from "react";
 import {
+  Clipboard,
   Linking,
   Modal,
   Pressable,
+  Share,
   StyleSheet,
   Text,
   View,
@@ -20,26 +22,25 @@ import {
   Share2,
   X,
 } from "lucide-react-native";
+import { Button } from "./Button";
+import { RiskBadge, RiskLevel } from "./RiskBadge";
+import { useTheme } from "../context/ThemeContext";
 import { colors } from "../tokens/colors";
 import { radius } from "../tokens/radius";
 import { spacing } from "../tokens/spacing";
 import { typography } from "../tokens/typography";
-import { Button } from "./Button";
-import { RiskBadge } from "./RiskBadge";
 
 export interface ContractClauseCardProps {
   clauseNumber: string;
   title: string;
-  riskLevel: "safe" | "warning" | "critical" | "info";
-  riskScore: number; // 0-100
+  riskLevel: RiskLevel;
+  riskScore: number;
   originalText: string;
-  legalReferenceTitle: string;
+  legalReferenceTitle?: string;
   legalReferenceCitation?: string;
   plainLanguageExplanation: string;
   suggestedRevision?: string;
   onAskLawyer?: () => void;
-  onShare?: () => void;
-  defaultExpanded?: boolean;
 }
 
 export const ContractClauseCard: React.FC<ContractClauseCardProps> = ({
@@ -53,22 +54,31 @@ export const ContractClauseCard: React.FC<ContractClauseCardProps> = ({
   plainLanguageExplanation,
   suggestedRevision,
   onAskLawyer,
-  onShare,
-  defaultExpanded = false,
 }) => {
-  const [isExpanded, setIsExpanded] = useState<boolean>(defaultExpanded);
-  const [copied, setCopied] = useState<boolean>(false);
-  const [legalModalVisible, setLegalModalVisible] = useState<boolean>(false);
+  const { isDark, themeColors } = useTheme();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [legalModalVisible, setLegalModalVisible] = useState(false);
 
   const handleCopy = () => {
     if (suggestedRevision) {
+      Clipboard.setString(suggestedRevision);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
   };
 
+  const handleShare = async () => {
+    try {
+      await Share.share({
+        message: `Kira Sözleşmesi İncelemesi - Madde ${clauseNumber} (${title})\nRisk: ${riskLevel.toUpperCase()}\n\nSözleşme Metni: "${originalText}"\n\nYasal Durum: ${plainLanguageExplanation}\n\nÖnerilen Düzeltme: ${suggestedRevision || "Yok"}`,
+      });
+    } catch {
+      // ignore
+    }
+  };
+
   const handleOpenMevzuat = () => {
-    // Extract article number if present (e.g. 352)
     const match = (legalReferenceCitation || legalReferenceTitle || "").match(/\d+/);
     const artNum = match ? match[0] : "";
     const searchUrl = artNum
@@ -77,8 +87,10 @@ export const ContractClauseCard: React.FC<ContractClauseCardProps> = ({
     Linking.openURL(searchUrl).catch(() => {});
   };
 
+  const riskToken = themeColors.risk[riskLevel === "info" ? "safe" : riskLevel];
+
   return (
-    <View style={[styles.container, isExpanded && styles.containerExpanded]}>
+    <View style={[styles.container, { backgroundColor: themeColors.surface.l1_card, borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }, isExpanded && styles.containerExpanded]}>
       {/* Collapsed Header Bar / Tap Area */}
       <Pressable
         accessibilityRole="button"
@@ -87,11 +99,11 @@ export const ContractClauseCard: React.FC<ContractClauseCardProps> = ({
         style={styles.collapsedHeader}
       >
         <RiskBadge variant={riskLevel} size="sm" />
-        <Text numberOfLines={isExpanded ? undefined : 1} style={styles.collapsedTitle}>
+        <Text numberOfLines={isExpanded ? undefined : 1} style={[styles.collapsedTitle, { color: themeColors.text.primary }]}>
           {title}
         </Text>
         <View style={[styles.chevronWrapper, isExpanded && styles.chevronRotated]}>
-          <ChevronDown size={20} color={colors.text.tertiary.light} />
+          <ChevronDown size={20} color={themeColors.text.tertiary} />
         </View>
       </Pressable>
 
@@ -100,7 +112,7 @@ export const ContractClauseCard: React.FC<ContractClauseCardProps> = ({
         <View style={styles.expandedBody}>
           {/* Header Bar */}
           <View style={styles.headerBar}>
-            <Text style={styles.clauseNumberText}>MADDE {clauseNumber}</Text>
+            <Text style={[styles.clauseNumberText, { color: themeColors.brand.primary }]}>MADDE {clauseNumber}</Text>
             <RiskBadge variant={riskLevel} size="sm" />
           </View>
 
@@ -108,40 +120,40 @@ export const ContractClauseCard: React.FC<ContractClauseCardProps> = ({
           <View style={styles.contentArea}>
             {/* 1. Original Text */}
             <View style={styles.blockWrapper}>
-              <Text style={styles.sectionLabel}>📜 SÖZLEŞMEDE YAZAN</Text>
+              <Text style={[styles.sectionLabel, { color: themeColors.text.tertiary }]}>📜 SÖZLEŞMEDE YAZAN</Text>
               <View
                 style={[
                   styles.originalTextContainer,
                   {
-                    backgroundColor: colors.risk[riskLevel === "info" ? "safe" : riskLevel].subtle.light,
-                    borderLeftColor: colors.risk[riskLevel === "info" ? "safe" : riskLevel].border.light,
+                    backgroundColor: riskToken.subtle,
+                    borderLeftColor: riskToken.border,
                   },
                 ]}
               >
-                <Text style={styles.originalTextContent}>{originalText}</Text>
+                <Text style={[styles.originalTextContent, { color: themeColors.text.primary }]}>{originalText}</Text>
               </View>
             </View>
 
             {/* 2. Interactive Legal Reference */}
             {legalReferenceCitation && (
               <View style={styles.blockWrapper}>
-                <Text style={styles.sectionLabel}>⚖️ KANUNDAKİ KARŞILIĞI (DOKUNUN)</Text>
+                <Text style={[styles.sectionLabel, { color: themeColors.text.tertiary }]}>⚖️ KANUNDAKİ KARŞILIĞI (DOKUNUN)</Text>
                 <Pressable
                   onPress={() => setLegalModalVisible(true)}
-                  style={styles.legalRefContainer}
+                  style={[styles.legalRefContainer, { backgroundColor: isDark ? "rgba(2, 132, 199, 0.12)" : colors.surface.l0_base.light, borderColor: isDark ? "rgba(2, 132, 199, 0.25)" : "rgba(37, 99, 235, 0.1)" }]}
                 >
                   <View style={styles.legalRefHeaderRow}>
-                    <Scale size={18} color={colors.brand.primary.light} />
-                    <Text style={styles.legalRefContent} numberOfLines={2}>
+                    <Scale size={18} color={themeColors.brand.primary} />
+                    <Text style={[styles.legalRefContent, { color: themeColors.text.primary }]} numberOfLines={2}>
                       {legalReferenceTitle || "Türk Borçlar Kanunu ve Emsal Yargıtay Kararları"}
                     </Text>
                   </View>
 
                   <View style={styles.citationBadge}>
-                    <Text style={styles.citationText}>
+                    <Text style={[styles.citationText, { color: themeColors.brand.primary }]}>
                       {legalReferenceCitation}
                     </Text>
-                    <ExternalLink size={14} color={colors.brand.primary.light} />
+                    <ExternalLink size={14} color={themeColors.brand.primary} />
                   </View>
                 </Pressable>
               </View>
@@ -149,8 +161,8 @@ export const ContractClauseCard: React.FC<ContractClauseCardProps> = ({
 
             {/* 3. Plain Language Explanation */}
             <View style={styles.blockWrapper}>
-              <Text style={styles.sectionLabel}>💡 NE ANLAMA GELİYOR?</Text>
-              <Text style={styles.plainLanguageContent}>
+              <Text style={[styles.sectionLabel, { color: themeColors.text.tertiary }]}>💡 NE ANLAMA GELİYOR?</Text>
+              <Text style={[styles.plainLanguageContent, { color: themeColors.text.secondary }]}>
                 {plainLanguageExplanation}
               </Text>
             </View>
@@ -158,9 +170,9 @@ export const ContractClauseCard: React.FC<ContractClauseCardProps> = ({
             {/* 4. Suggested Revision */}
             {suggestedRevision && (
               <View style={styles.blockWrapper}>
-                <Text style={styles.sectionLabel}>✍️ ÖNERİLEN DÜZELTME</Text>
-                <View style={styles.suggestedContainer}>
-                  <Text style={styles.suggestedContent}>{suggestedRevision}</Text>
+                <Text style={[styles.sectionLabel, { color: themeColors.text.tertiary }]}>✍️ ÖNERİLEN DÜZELTME</Text>
+                <View style={[styles.suggestedContainer, { backgroundColor: isDark ? "rgba(22, 163, 74, 0.15)" : colors.surface.l0_base.light, borderColor: isDark ? "rgba(22, 163, 74, 0.3)" : "rgba(22, 163, 74, 0.15)" }]}>
+                  <Text style={[styles.suggestedContent, { color: isDark ? "#DCFCE7" : colors.text.primary.light }]}>{suggestedRevision}</Text>
                   <Pressable
                     onPress={handleCopy}
                     accessibilityRole="button"
@@ -168,11 +180,11 @@ export const ContractClauseCard: React.FC<ContractClauseCardProps> = ({
                     style={styles.copyButton}
                   >
                     {copied ? (
-                      <Check size={16} color={colors.risk.safe.base.light} />
+                      <Check size={16} color={themeColors.risk.safe.base} />
                     ) : (
-                      <Copy size={16} color={colors.brand.primary.light} />
+                      <Copy size={16} color={themeColors.brand.primary} />
                     )}
-                    <Text style={[styles.copyButtonText, copied && { color: colors.risk.safe.base.light }]}>
+                    <Text style={[styles.copyButtonText, { color: copied ? themeColors.risk.safe.base : themeColors.brand.primary }]}>
                       {copied ? "Kopyalandı" : "Metni Kopyala"}
                     </Text>
                   </Pressable>
@@ -192,15 +204,13 @@ export const ContractClauseCard: React.FC<ContractClauseCardProps> = ({
                 onPress={onAskLawyer}
               />
             )}
-            {onShare && (
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={<Share2 size={16} color={colors.text.secondary.light} />}
-                label="Paylaş"
-                onPress={onShare}
-              />
-            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Share2 size={16} color={themeColors.text.secondary} />}
+              label="Paylaş"
+              onPress={handleShare}
+            />
           </View>
         </View>
       )}

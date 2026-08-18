@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { CheckCircle2, Lightbulb, Scale, ShieldAlert } from "lucide-react-native";
+import { useTheme } from "../context/ThemeContext";
 import { colors } from "../tokens/colors";
 import { radius } from "../tokens/radius";
 import { spacing } from "../tokens/spacing";
@@ -211,6 +212,7 @@ const TIPS_DATA: TipCardData[] = [
 ];
 
 export const DidYouKnowScreen: React.FC = () => {
+  const { isDark, themeColors } = useTheme();
   const [selectedFilter, setSelectedFilter] = useState<string>("all");
 
   const filterCategories = [
@@ -228,14 +230,14 @@ export const DidYouKnowScreen: React.FC = () => {
   });
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base }]}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: themeColors.surface.l3_overlay, borderBottomColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
         <View style={styles.titleRow}>
-          <Lightbulb size={24} color={colors.brand.accent_warm.light} />
-          <Text style={styles.headerTitle}>Biliyor muydunuz? & Kira Rehberi</Text>
+          <Lightbulb size={24} color={themeColors.brand.accent_warm} />
+          <Text style={[styles.headerTitle, { color: themeColors.text.primary }]}>Biliyor muydunuz? & Kira Rehberi</Text>
         </View>
-        <Text style={styles.headerSubtitle}>
+        <Text style={[styles.headerSubtitle, { color: themeColors.text.secondary }]}>
           Kira sözleşmelerinde haklarınızı koruyacak 20 pratik hukuki tüyo ve Yargıtay emsal kararları.
         </Text>
 
@@ -246,14 +248,15 @@ export const DidYouKnowScreen: React.FC = () => {
               key={cat.id}
               style={[
                 styles.filterPill,
-                selectedFilter === cat.id && styles.filterPillActive,
+                { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : colors.surface.inset.light },
+                selectedFilter === cat.id && { backgroundColor: themeColors.brand.primary },
               ]}
               onPress={() => setSelectedFilter(cat.id)}
             >
               <Text
                 style={[
                   styles.filterPillText,
-                  selectedFilter === cat.id && styles.filterPillTextActive,
+                  { color: selectedFilter === cat.id ? "#FFFFFF" : themeColors.text.secondary },
                 ]}
               >
                 {cat.label}
@@ -270,33 +273,33 @@ export const DidYouKnowScreen: React.FC = () => {
         contentContainerStyle={styles.listContainer}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <View style={styles.tipCard}>
+          <View style={[styles.tipCard, { backgroundColor: themeColors.surface.l1_card, borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
             <View style={styles.cardTopRow}>
-              <View style={styles.categoryBadge}>
-                <Scale size={13} color={colors.brand.primary.light} />
-                <Text style={styles.categoryBadgeText}>{item.categoryLabel}</Text>
+              <View style={[styles.categoryBadge, { backgroundColor: isDark ? "rgba(2, 132, 199, 0.2)" : "rgba(37, 99, 235, 0.08)" }]}>
+                <Scale size={13} color={themeColors.brand.primary} />
+                <Text style={[styles.categoryBadgeText, { color: themeColors.brand.primary }]}>{item.categoryLabel}</Text>
               </View>
             </View>
 
-            <Text style={styles.tipTitle}>{item.title}</Text>
-            <Text style={styles.tipSummary}>{item.summary}</Text>
+            <Text style={[styles.tipTitle, { color: themeColors.text.primary }]}>{item.title}</Text>
+            <Text style={[styles.tipSummary, { color: themeColors.text.secondary }]}>{item.summary}</Text>
 
             {/* Legal Fact Box */}
-            <View style={styles.legalBox}>
+            <View style={[styles.legalBox, { backgroundColor: isDark ? "#1E293B" : "#F8FAFC", borderLeftColor: themeColors.brand.primary }]}>
               <View style={styles.boxTitleRow}>
-                <ShieldAlert size={14} color={colors.brand.primary.light} />
-                <Text style={styles.boxTitle}>Yasal Durum (Kanun Ne Diyor?):</Text>
+                <ShieldAlert size={14} color={themeColors.brand.primary} />
+                <Text style={[styles.boxTitle, { color: themeColors.brand.primary }]}>Yasal Durum (Kanun Ne Diyor?):</Text>
               </View>
-              <Text style={styles.legalBoxText}>{item.legalFact}</Text>
+              <Text style={[styles.legalBoxText, { color: themeColors.text.secondary }]}>{item.legalFact}</Text>
             </View>
 
             {/* Practical Advice Box */}
-            <View style={styles.adviceBox}>
+            <View style={[styles.adviceBox, { backgroundColor: isDark ? "#052E16" : "#F0FDF4", borderLeftColor: themeColors.risk.safe.base }]}>
               <View style={styles.boxTitleRow}>
-                <CheckCircle2 size={14} color={colors.risk.safe.base.light} />
-                <Text style={styles.adviceTitle}>Pratik Tavsiye & Ne Yapmalı?:</Text>
+                <CheckCircle2 size={14} color={themeColors.risk.safe.base} />
+                <Text style={[styles.adviceTitle, { color: themeColors.risk.safe.base }]}>Pratik Tavsiye & Ne Yapmalı?:</Text>
               </View>
-              <Text style={styles.adviceBoxText}>{item.practicalAdvice}</Text>
+              <Text style={[styles.adviceBoxText, { color: isDark ? "#86EFAC" : "#166534" }]}>{item.practicalAdvice}</Text>
             </View>
           </View>
         )}

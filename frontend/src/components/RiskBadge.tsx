@@ -15,6 +15,7 @@ import { spacing } from "../tokens/spacing";
 import { typography } from "../tokens/typography";
 
 export type RiskLevelVariant = "critical" | "warning" | "safe" | "info";
+export type RiskLevel = RiskLevelVariant;
 
 export interface RiskBadgeProps {
   variant: RiskLevelVariant;

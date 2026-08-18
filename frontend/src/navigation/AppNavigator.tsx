@@ -1,10 +1,12 @@
-// Source: frontend.yaml → navigation.AppNavigator (Tab Navigation: Tara, Mevzuat, Biliyor muydunuz?)
+// Source: frontend.yaml → navigation.AppNavigator (Tab Navigation + First-Launch Onboarding Guard + Dark Mode)
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ArrowLeft, BookOpen, FileText, Lightbulb } from "lucide-react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Button } from "../components/Button";
 import { SelectedFile, UploadDropzone } from "../components/UploadDropzone";
+import { useTheme } from "../context/ThemeContext";
 import { AnalysisResultScreen } from "../screens/AnalysisResultScreen";
 import { DidYouKnowScreen } from "../screens/DidYouKnowScreen";
 import { HomeScreen } from "../screens/HomeScreen";
@@ -22,10 +24,32 @@ export type RootScreen = "Home" | "UploadModal" | "Processing" | "AnalysisResult
 export type MainTab = "scanner" | "legislation" | "didYouKnow";
 
 export const AppNavigator: React.FC = () => {
-  const [currentScreen, setCurrentScreen] = useState<RootScreen>("Home");
+  const { isDark, themeColors } = useTheme();
+  const [currentScreen, setCurrentScreen] = useState<RootScreen>("Onboarding");
   const [activeTab, setActiveTab] = useState<MainTab>("scanner");
   const [selectedFile, setSelectedFile] = useState<SelectedFile | undefined>(undefined);
   const [currentAnalysis, setCurrentAnalysis] = useState<ContractAnalysisData | undefined>(undefined);
+
+  // First launch check: If already seen onboarding, proceed to Home
+  useEffect(() => {
+    async function checkFirstLaunch() {
+      try {
+        const hasSeenOnboarding = await AsyncStorage.getItem("hasSeenOnboarding");
+        const hasAcceptedDisclaimer = await AsyncStorage.getItem("hasAcceptedDisclaimer");
+
+        if (hasSeenOnboarding === "true" && hasAcceptedDisclaimer === "true") {
+          setCurrentScreen("Home");
+        } else if (hasSeenOnboarding === "true" && hasAcceptedDisclaimer !== "true") {
+          setCurrentScreen("Disclaimer");
+        } else {
+          setCurrentScreen("Onboarding");
+        }
+      } catch {
+        setCurrentScreen("Home");
+      }
+    }
+    checkFirstLaunch();
+  }, []);
 
   const navigateToUpload = () => {
     setCurrentScreen("UploadModal");
@@ -55,7 +79,18 @@ export const AppNavigator: React.FC = () => {
   };
 
   if (currentScreen === "Onboarding") {
-    return <OnboardingScreen onFinish={navigateToDisclaimer} />;
+    return (
+      <OnboardingScreen
+        onFinish={async () => {
+          const accepted = await AsyncStorage.getItem("hasAcceptedDisclaimer");
+          if (accepted === "true") {
+            navigateToHome();
+          } else {
+            navigateToDisclaimer();
+          }
+        }}
+      />
+    );
   }
 
   if (currentScreen === "Disclaimer") {
@@ -82,12 +117,12 @@ export const AppNavigator: React.FC = () => {
 
   if (currentScreen === "UploadModal") {
     return (
-      <SafeAreaView style={styles.uploadModalContainer}>
+      <SafeAreaView style={[styles.uploadModalContainer, { backgroundColor: themeColors.surface.l0_base }]}>
         <View style={styles.uploadHeader}>
           <Button
             variant="ghost"
             size="sm"
-            icon={<ArrowLeft size={20} color={colors.text.primary.light} />}
+            icon={<ArrowLeft size={20} color={themeColors.text.primary} />}
             iconOnly
             ariaLabel="Geri"
             onPress={navigateToHome}
@@ -104,7 +139,7 @@ export const AppNavigator: React.FC = () => {
   }
 
   return (
-    <SafeAreaView style={styles.mainContainer}>
+    <SafeAreaView style={[styles.mainContainer, { backgroundColor: themeColors.surface.l0_base }]}>
       <View style={styles.screenContent}>
         {activeTab === "scanner" && (
           <HomeScreen
@@ -121,7 +156,7 @@ export const AppNavigator: React.FC = () => {
       </View>
 
       {/* Bottom Navigation Bar */}
-      <View style={styles.bottomTabBar}>
+      <View style={[styles.bottomTabBar, { backgroundColor: themeColors.surface.l3_overlay, borderTopColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
         <TouchableOpacity
           style={styles.tabButton}
           activeOpacity={0.8}
@@ -129,12 +164,13 @@ export const AppNavigator: React.FC = () => {
         >
           <FileText
             size={22}
-            color={activeTab === "scanner" ? colors.brand.primary.light : colors.text.tertiary.light}
+            color={activeTab === "scanner" ? themeColors.brand.primary : themeColors.text.tertiary}
           />
           <Text
             style={[
               styles.tabLabel,
-              activeTab === "scanner" && styles.tabLabelActive,
+              { color: themeColors.text.tertiary },
+              activeTab === "scanner" && { color: themeColors.brand.primary, fontWeight: "700" },
             ]}
           >
             Sözleşme Tara
@@ -148,12 +184,13 @@ export const AppNavigator: React.FC = () => {
         >
           <BookOpen
             size={22}
-            color={activeTab === "legislation" ? colors.brand.primary.light : colors.text.tertiary.light}
+            color={activeTab === "legislation" ? themeColors.brand.primary : themeColors.text.tertiary}
           />
           <Text
             style={[
               styles.tabLabel,
-              activeTab === "legislation" && styles.tabLabelActive,
+              { color: themeColors.text.tertiary },
+              activeTab === "legislation" && { color: themeColors.brand.primary, fontWeight: "700" },
             ]}
           >
             Mevzuat
@@ -167,12 +204,13 @@ export const AppNavigator: React.FC = () => {
         >
           <Lightbulb
             size={22}
-            color={activeTab === "didYouKnow" ? colors.brand.accent_warm.light : colors.text.tertiary.light}
+            color={activeTab === "didYouKnow" ? themeColors.brand.accent_warm : themeColors.text.tertiary}
           />
           <Text
             style={[
               styles.tabLabel,
-              activeTab === "didYouKnow" && styles.tabLabelActiveWarm,
+              { color: themeColors.text.tertiary },
+              activeTab === "didYouKnow" && { color: themeColors.brand.accent_warm, fontWeight: "700" },
             ]}
           >
             Biliyor muydunuz?
@@ -186,14 +224,12 @@ export const AppNavigator: React.FC = () => {
 const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
-    backgroundColor: colors.surface.l0_base.light,
   },
   screenContent: {
     flex: 1,
   },
   uploadModalContainer: {
     flex: 1,
-    backgroundColor: colors.surface.l0_base.light,
   },
   uploadHeader: {
     paddingHorizontal: spacing.scale.lg,
@@ -206,9 +242,7 @@ const styles = StyleSheet.create({
   },
   bottomTabBar: {
     flexDirection: "row",
-    backgroundColor: colors.surface.l3_overlay.light,
     borderTopWidth: 1,
-    borderTopColor: "rgba(0,0,0,0.06)",
     paddingVertical: 10,
     paddingHorizontal: spacing.scale.md,
     justifyContent: "space-around",
@@ -229,14 +263,5 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamily.sans,
     fontSize: 11,
     fontWeight: "500",
-    color: colors.text.tertiary.light,
-  },
-  tabLabelActive: {
-    color: colors.brand.primary.light,
-    fontWeight: "700",
-  },
-  tabLabelActiveWarm: {
-    color: colors.brand.accent_warm.light,
-    fontWeight: "700",
   },
 });

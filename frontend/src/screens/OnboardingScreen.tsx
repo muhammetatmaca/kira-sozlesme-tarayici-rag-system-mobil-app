@@ -31,6 +31,7 @@ import {
   Zap,
 } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useTheme } from "../context/ThemeContext";
 import { colors } from "../tokens/colors";
 import { radius } from "../tokens/radius";
 import { spacing } from "../tokens/spacing";
@@ -280,6 +281,7 @@ const ONBOARDING_SLIDES: OnboardingSlide[] = [
 ];
 
 export const OnboardingScreen: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
+  const { isDark, themeColors } = useTheme();
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleNext = async () => {
@@ -305,17 +307,17 @@ export const OnboardingScreen: React.FC<{ onFinish: () => void }> = ({ onFinish 
   const slide = ONBOARDING_SLIDES[currentIndex];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base }]}>
       {/* Top Header */}
       <View style={styles.topHeader}>
-        <View style={styles.stepCounterBadge}>
-          <Text style={styles.stepCounterText}>
+        <View style={[styles.stepCounterBadge, { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : colors.surface.inset.light }]}>
+          <Text style={[styles.stepCounterText, { color: themeColors.brand.primary }]}>
             {currentIndex + 1} / {ONBOARDING_SLIDES.length}
           </Text>
         </View>
 
         <TouchableOpacity style={styles.skipButton} onPress={handleSkip}>
-          <Text style={styles.skipButtonText}>Atla</Text>
+          <Text style={[styles.skipButtonText, { color: themeColors.text.secondary }]}>Atla</Text>
         </TouchableOpacity>
       </View>
 
@@ -326,8 +328,9 @@ export const OnboardingScreen: React.FC<{ onFinish: () => void }> = ({ onFinish 
             key={i}
             style={[
               styles.progressDot,
-              i === currentIndex && styles.progressDotActive,
-              i < currentIndex && styles.progressDotPassed,
+              { backgroundColor: isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)" },
+              i === currentIndex && { backgroundColor: themeColors.brand.primary },
+              i < currentIndex && { backgroundColor: themeColors.brand.primary, opacity: 0.5 },
             ]}
           />
         ))}
@@ -336,27 +339,27 @@ export const OnboardingScreen: React.FC<{ onFinish: () => void }> = ({ onFinish 
       {/* Slide Content */}
       <View style={styles.slideContainer}>
         {/* Icon & Badge */}
-        <View style={[styles.iconWrapper, { backgroundColor: slide.iconBg }]}>
+        <View style={[styles.iconWrapper, { backgroundColor: isDark ? "rgba(2, 132, 199, 0.2)" : slide.iconBg }]}>
           <slide.Icon size={36} color={slide.iconColor} />
         </View>
 
-        <View style={styles.badgePill}>
-          <Text style={styles.badgePillText}>{slide.badge}</Text>
+        <View style={[styles.badgePill, { backgroundColor: isDark ? "rgba(2, 132, 199, 0.2)" : "rgba(37, 99, 235, 0.08)" }]}>
+          <Text style={[styles.badgePillText, { color: themeColors.brand.primary }]}>{slide.badge}</Text>
         </View>
 
-        <Text style={styles.slideTitle}>{slide.title}</Text>
-        <Text style={styles.slideSubtitle}>{slide.subtitle}</Text>
+        <Text style={[styles.slideTitle, { color: themeColors.text.primary }]}>{slide.title}</Text>
+        <Text style={[styles.slideSubtitle, { color: themeColors.text.secondary }]}>{slide.subtitle}</Text>
 
         {/* Detailed Explanation Card */}
-        <View style={styles.infoCard}>
-          <Text style={styles.infoCardTitle}>{slide.cardTitle}</Text>
-          <Text style={styles.infoCardContent}>{slide.cardContent}</Text>
+        <View style={[styles.infoCard, { backgroundColor: themeColors.surface.l1_card, borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
+          <Text style={[styles.infoCardTitle, { color: themeColors.brand.primary }]}>{slide.cardTitle}</Text>
+          <Text style={[styles.infoCardContent, { color: themeColors.text.secondary }]}>{slide.cardContent}</Text>
 
           <View style={styles.pointsList}>
             {slide.points.map((pt, idx) => (
               <View key={idx} style={styles.pointRow}>
-                <CheckCircle2 size={15} color={colors.risk.safe.base.light} />
-                <Text style={styles.pointText}>{pt}</Text>
+                <CheckCircle2 size={15} color={themeColors.risk.safe.base} />
+                <Text style={[styles.pointText, { color: themeColors.text.primary }]}>{pt}</Text>
               </View>
             ))}
           </View>
@@ -364,17 +367,17 @@ export const OnboardingScreen: React.FC<{ onFinish: () => void }> = ({ onFinish 
       </View>
 
       {/* Bottom Navigation Buttons */}
-      <View style={styles.bottomNav}>
+      <View style={[styles.bottomNav, { backgroundColor: themeColors.surface.l3_overlay, borderTopColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
         {currentIndex > 0 ? (
-          <TouchableOpacity style={styles.prevButton} onPress={handlePrev}>
-            <ArrowLeft size={18} color={colors.text.secondary.light} />
-            <Text style={styles.prevButtonText}>Önceki</Text>
+          <TouchableOpacity style={[styles.prevButton, { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : colors.surface.inset.light }]} onPress={handlePrev}>
+            <ArrowLeft size={18} color={themeColors.text.secondary} />
+            <Text style={[styles.prevButtonText, { color: themeColors.text.secondary }]}>Önceki</Text>
           </TouchableOpacity>
         ) : (
           <View style={{ width: 80 }} />
         )}
 
-        <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
+        <TouchableOpacity style={[styles.nextButton, { backgroundColor: themeColors.brand.primary }]} onPress={handleNext}>
           <Text style={styles.nextButtonText}>
             {currentIndex === ONBOARDING_SLIDES.length - 1 ? "Başla" : "Sonraki"}
           </Text>
