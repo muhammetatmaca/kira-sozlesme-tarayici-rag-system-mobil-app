@@ -170,10 +170,13 @@ export const UploadProcessingScreen: React.FC<UploadProcessingScreenProps> = ({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Active Document Badge */}
         <View style={styles.documentBadge}>
-          <FileText size={18} color={colors.brand.primary.light} />
+          <FileText size={16} color={colors.brand.primary.light} />
           <Text style={styles.documentName} numberOfLines={1}>
             {selectedFile.name}
           </Text>
@@ -217,10 +220,10 @@ export const UploadProcessingScreen: React.FC<UploadProcessingScreenProps> = ({
                   ]}
                 >
                   {isCompleted ? (
-                    <Check size={20} color="#FFFFFF" />
+                    <Check size={18} color="#FFFFFF" />
                   ) : (
                     <step.Icon
-                      size={20}
+                      size={18}
                       color={
                         isActive
                           ? "#FFFFFF"
@@ -257,14 +260,14 @@ export const UploadProcessingScreen: React.FC<UploadProcessingScreenProps> = ({
         {/* Did You Know Card */}
         <View style={styles.didYouKnowCard}>
           <View style={styles.didYouKnowHeader}>
-            <Sparkles size={18} color={colors.brand.accent_warm.light} />
+            <Sparkles size={16} color={colors.brand.accent_warm.light} />
             <Text style={styles.didYouKnowTitle}>BİLİYOR MUYDUNUZ?</Text>
           </View>
           <Text style={styles.didYouKnowContent}>
             {DID_YOU_KNOW_TIPS[tipIndex]}
           </Text>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -273,14 +276,14 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.surface.l0_base.light,
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 28) + 8 : 0,
+    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 28) + 4 : 0,
   },
-  container: {
-    flex: 1,
-    maxWidth: 400,
+  scrollContainer: {
+    padding: spacing.scale.lg,
+    paddingBottom: spacing.scale.xxl,
+    maxWidth: 420,
     width: "100%",
     alignSelf: "center",
-    padding: spacing.scale.xxl,
     justifyContent: "center",
   },
   documentBadge: {

@@ -59,6 +59,27 @@ export class ClientLLMService {
   }
 
   /**
+   * Masks Personally Identifiable Information (PII) before external AI calls.
+   * Redacts TC Kimlik No, Phone Numbers, IBAN, Email, and Real Names for KVKK/GDPR compliance.
+   */
+  static maskPII(text: string): string {
+    if (!text) return "";
+    return text
+      // 11-digit Turkish National ID (TCKN)
+      .replace(/\b[1-9]\d{10}\b/g, "[TCKN GİZLENDİ]")
+      // IBAN (Turkish TR + 24 digits)
+      .replace(/TR\d{2}\s*(\d{4}\s*){5}\d{2}/gi, "[IBAN GİZLENDİ]")
+      // Phone numbers (05xx, +905xx)
+      .replace(/(?:\+90|0)?\s*5\d{2}\s*\d{3}\s*\d{2}\s*\d{2}/g, "[TELEFON GİZLENDİ]")
+      // Email addresses
+      .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[E-POSTA GİZLENDİ]")
+      // Personal names in party definitions
+      .replace(/(?:Kiraya\s+Veren|Kiracı|Kefil|Mal\s+Sahibi)\s*:\s*([^\n,;]+)/gi, (match, p1) => {
+        return match.replace(p1.trim(), "[KİŞİ BİLGİSİ GİZLENDİ]");
+      });
+  }
+
+  /**
    * Single-shot batch prompt sent to Google Gemini Flash.
    */
   private static async callGeminiBatch(
@@ -68,7 +89,7 @@ export class ClientLLMService {
       id: c.id,
       num: c.clauseNumber,
       title: c.title,
-      text: c.text,
+      text: this.maskPII(c.text),
     }));
 
     const promptText = `Sen Türk Borçlar Kanunu (TBK), HMK ve VUK konusunda uzman bir hukuk yapay zekasısın.

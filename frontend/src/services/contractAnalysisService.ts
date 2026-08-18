@@ -48,8 +48,45 @@ export class ContractAnalysisService {
 
     // 1. Clean and normalize actual text
     const cleanText = ClientOCRService.normalizeTurkishText(rawText || "");
+    const lower = cleanText.toLowerCase();
 
-    // 2. Pure JS Clause Segmentation on the REAL text
+    // 2. Validate whether document is an actual rental contract
+    const rentalKeywords = [
+      "kira", "kiracı", "kiraya veren", "depozito", "tahliye", "sözleşme",
+      "taşınmaz", "bedeli", "ödeyecektir", "kiralayan", "konut", "işyeri",
+      "temerrüt", "daire", "gayrimenkul", "mecur", "kiralanan", "aidat", "güvence"
+    ];
+
+    const matchCount = rentalKeywords.filter((kw) => lower.includes(kw)).length;
+    const isCodeOrDiagram = lower.includes("flowchart") || lower.includes("graph td") || lower.includes("subgraph");
+
+    // If completely unrelated image/code or no rental keywords found
+    if ((matchCount < 2 || isCodeOrDiagram) && cleanText.length > 0) {
+      return {
+        id: `contract_${Date.now()}`,
+        filename,
+        fileSizeFormatted: sizeFormatted,
+        overallScore: 20,
+        overallRiskLevel: "warning",
+        summary: "Yüklenen belge veya görsel geçerli bir kira sözleşmesi olarak algılanamadı. Lütfen içerisinde taraflar, kira bedeli ve maddeler bulunan geçerli bir kira sözleşmesi yükleyin.",
+        clauses: [
+          {
+            id: "uyari_1",
+            clauseNumber: "!",
+            title: "Geçerli Kira Sözleşmesi Bulunamadı",
+            riskLevel: "warning",
+            riskScore: 20,
+            originalText: cleanText.length > 200 ? cleanText.substring(0, 200) + "..." : cleanText,
+            legalReferenceTitle: "6098 Sayılı Türk Borçlar Kanunu",
+            legalReferenceCitation: "[Kaynak: TBK Genel]",
+            plainLanguageExplanation: "Yüklediğiniz dosyada veya görselde konut/işyeri kira sözleşmesine ait yasal hükümler tespit edilemedi. Belgenin net bir kira sözleşmesi sayfası olduğundan emin olun.",
+            suggestedRevision: "Lütfen geçerli bir kira sözleşmesi (.docx, .pdf veya fotoğraf) yükleyiniz.",
+          },
+        ],
+      };
+    }
+
+    // 3. Pure JS Clause Segmentation on the REAL text
     let segmented: SegmentedClause[] = ClientClauseSegmenter.segment(cleanText);
 
     // If text is present but not segmented, create a clause from the actual text

@@ -209,19 +209,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <View style={{ alignItems: "center", paddingVertical: spacing.scale.md }}>
           <Crown size={48} color={colors.brand.accent_warm.light} />
           <Text style={{ fontSize: typography.scale.h2.sizePx, fontWeight: "700", marginTop: spacing.scale.md, textAlign: "center" }}>
-            Hukuki Riskleri Sıfırlayın
+            KiraAI PRO
           </Text>
           <Text style={{ fontSize: typography.scale.body_m.sizePx, color: colors.text.secondary.light, textAlign: "center", marginTop: spacing.scale.xs }}>
-            Uzman avukat incelemesi ve sınırsız sözleşme analizi için PRO plana geçin.
+            Uzman avukat incelemesi ve canlı hukuki danışmanlık özellikleri çok yakında hizmetinizde olacaktır.
           </Text>
-          <Button
-            variant="primary"
-            size="lg"
-            label="Premium'a Geç (₺199/ay)"
-            fullWidth
-            style={{ marginTop: spacing.scale.xl }}
-            onPress={() => setPaywallVisible(false)}
-          />
+          <View style={{ width: "100%", marginTop: spacing.scale.xl, backgroundColor: colors.surface.inset.light, padding: spacing.scale.md, borderRadius: 12, alignItems: "center" }}>
+            <Text style={{ fontFamily: typography.fontFamily.sans, fontSize: 14, fontWeight: "700", color: colors.brand.primary.light }}>
+              🚀 Çok Yakında Hizmetinizde Olacak
+            </Text>
+          </View>
         </View>
       </BottomSheet>
     </SafeAreaView>

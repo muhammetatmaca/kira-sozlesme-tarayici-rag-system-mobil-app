@@ -3,3 +3,5 @@
 export * from "./HomeScreen";
 export * from "./AnalysisResultScreen";
 export * from "./UploadProcessingScreen";
+export * from "./LegislationScreen";
+export * from "./DidYouKnowScreen";
