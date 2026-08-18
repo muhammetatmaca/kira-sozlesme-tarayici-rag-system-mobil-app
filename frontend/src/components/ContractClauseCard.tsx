@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.scale.xxs,
-    backgroundColor: colors.brand.primary_light?.light || "rgba(37, 99, 235, 0.08)",
+    backgroundColor: "rgba(37, 99, 235, 0.08)",
     paddingVertical: 4,
     paddingHorizontal: spacing.scale.sm,
     borderRadius: radius.full,

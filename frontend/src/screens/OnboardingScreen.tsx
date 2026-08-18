@@ -21,6 +21,7 @@ import {
   FileText,
   HelpCircle,
   Home,
+  Lightbulb,
   Lock,
   Percent,
   Scale,

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import {
   Platform,
   SafeAreaView,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,

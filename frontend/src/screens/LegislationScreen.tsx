@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface.inset.light,
     paddingVertical: 2,
     paddingHorizontal: 8,
-    borderRadius: radius.xs,
+    borderRadius: radius.sm,
   },
   keywordText: {
     fontFamily: typography.fontFamily.sans,
