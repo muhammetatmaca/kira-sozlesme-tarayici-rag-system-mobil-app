@@ -1,0 +1,183 @@
+# Source: teknikaltyapi.yaml → infrastructure.environments.dev, architecture.core_services, database
+
+version: "3.9"
+
+networks:
+  kiraai_internal_net:
+    driver: bridge
+    internal: false
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  qdrant_data:
+    driver: local
+  contract_storage_data:
+    driver: local
+
+services:
+  # ---------------------------------------------------------------------------
+  # 1. PostgreSQL 16 (Database)
+  # Ref: teknikaltyapi.yaml → database, architecture.core_services.user_service.db
+  # ---------------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: kiraai_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kiraai_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_production_postgres_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-kiraai_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - kiraai_internal_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kiraai_user} -d ${POSTGRES_DB:-kiraai_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # 2. Redis (Cache, Session, Rate Limiting & Celery Broker)
+  # Ref: teknikaltyapi.yaml → architecture.core_services.user_service.cache, ocr_service.async_queue
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7.2-alpine
+    container_name: kiraai_redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD:-change_me_in_production_redis_pass}
+      --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - kiraai_internal_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-change_me_in_production_redis_pass}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # ---------------------------------------------------------------------------
+  # 3. Qdrant (Vector Database for Hybrid Search & Citations)
+  # Ref: teknikaltyapi.yaml → architecture.core_services.rag_engine.vector_db
+  # ---------------------------------------------------------------------------
+  vector_db:
+    image: qdrant/qdrant:v1.11.0
+    container_name: kiraai_vector_db
+    restart: unless-stopped
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+      - "${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - kiraai_internal_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:6333/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # 4. Surya OCR Microservice (Self-hosted OCR)
+  # Ref: teknikaltyapi.yaml → architecture.core_services.ocr_service.tech
+  # ---------------------------------------------------------------------------
+  ocr_service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.ocr
+    container_name: kiraai_ocr_service
+    restart: unless-stopped
+    environment:
+      - OCR_CONFIDENCE_THRESHOLD=${OCR_CONFIDENCE_THRESHOLD:-0.85}
+      - ENVIRONMENT=${ENVIRONMENT:-dev}
+    ports:
+      - "8001:8001"
+    networks:
+      - kiraai_internal_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8001/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # 5. FastAPI API Gateway & Core Service
+  # Ref: teknikaltyapi.yaml → architecture.core_services.api_gateway, user_service
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kiraai_api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      vector_db:
+        condition: service_healthy
+    env_file:
+      - .env.example
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - QDRANT_HOST=vector_db
+      - SURYA_OCR_SERVICE_URL=http://ocr_service:8001
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    networks:
+      - kiraai_internal_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/v1/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # ---------------------------------------------------------------------------
+  # 6. Celery Async Task Worker
+  # Ref: teknikaltyapi.yaml → architecture.core_services.ocr_service.async_queue, notification_service
+  # ---------------------------------------------------------------------------
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kiraai_worker
+    restart: unless-stopped
+    command: celery -A app.workers.celery_app worker --loglevel=info -c 4
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      vector_db:
+        condition: service_healthy
+    env_file:
+      - .env.example
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - CELERY_BROKER_URL=${CELERY_BROKER_URL}
+      - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND}
+      - QDRANT_HOST=vector_db
+      - SURYA_OCR_SERVICE_URL=http://ocr_service:8001
+    volumes:
+      - ./backend:/app
+    networks:
+      - kiraai_internal_net

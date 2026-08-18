@@ -1,0 +1,947 @@
+# =============================================================================
+# PROJECT: KiraAI - P2 Growth Phase | PREMIUM UI SPECIFICATION v2.0
+# DESIGN PHILOSOPHY: "Calm Authority" - Hukuki ciddiyet + Modern sakinlik
+# TARGET: Senior AI Code Gen / Design System Engine
+# GRID: 4pt base | TYPE SCALE: Major Third (1.25) | SPACING SCALE: Perfect Fourth
+# =============================================================================
+
+meta:
+  version: "2.0.0"
+  last_updated: "2026-08-17T00:00:00Z"
+  design_language: "Neo-Legal Minimalism"
+  reference_systems: ["Material3", "AppleHIG", "StripeDocs", "LinearApp"]
+  accessibility_standard: "WCAG 2.2 AAA where possible, AA minimum"
+  motion_philosophy: "Purposeful, not decorative. Every animation conveys state."
+
+# -----------------------------------------------------------------------------
+# 1. ADVANCED DESIGN TOKENS
+# -----------------------------------------------------------------------------
+tokens:
+  color:
+    # Semantic Risk Palette - Perceptually uniform (OKLCH color space)
+    risk:
+      critical:
+        base: { light: "oklch(0.55 0.22 25)", dark: "oklch(0.65 0.20 25)" }
+        subtle: { light: "oklch(0.95 0.03 25)", dark: "oklch(0.20 0.05 25)" }
+        border: { light: "oklch(0.80 0.10 25)", dark: "oklch(0.35 0.10 25)" }
+        icon: { light: "oklch(0.45 0.22 25)", dark: "oklch(0.75 0.18 25)" }
+      warning:
+        base: { light: "oklch(0.75 0.15 70)", dark: "oklch(0.80 0.14 70)" }
+        subtle: { light: "oklch(0.96 0.03 70)", dark: "oklch(0.22 0.04 70)" }
+        border: { light: "oklch(0.85 0.08 70)", dark: "oklch(0.38 0.08 70)" }
+        icon: { light: "oklch(0.60 0.15 70)", dark: "oklch(0.85 0.12 70)" }
+      safe:
+        base: { light: "oklch(0.60 0.18 145)", dark: "oklch(0.70 0.16 145)" }
+        subtle: { light: "oklch(0.95 0.03 145)", dark: "oklch(0.20 0.04 145)" }
+        border: { light: "oklch(0.82 0.09 145)", dark: "oklch(0.35 0.09 145)" }
+        icon: { light: "oklch(0.48 0.18 145)", dark: "oklch(0.78 0.14 145)" }
+
+    # Premium Surface System - Layered depth perception
+    surface:
+      l0_base: { light: "#FAFAFA", dark: "#0A0A0A" }
+      l1_card: { light: "#FFFFFF", dark: "#141414" }
+      l2_elevated: { light: "#FFFFFF", dark: "#1E1E1E" }
+      l3_overlay: { light: "rgba(255,255,255,0.92)", dark: "rgba(30,30,30,0.92)" }
+      l4_modal: { light: "#FFFFFF", dark: "#262626" }
+      inset: { light: "#F0F0F0", dark: "#0F0F0F" } # Input alanları, code blocks
+
+    # Brand & Accent - Trust-evoking blue with warmth
+    brand:
+      primary: { light: "oklch(0.50 0.18 250)", dark: "oklch(0.65 0.16 250)" }
+      secondary: { light: "oklch(0.60 0.12 220)", dark: "oklch(0.70 0.10 220)" }
+      accent_warm: { light: "oklch(0.70 0.15 50)", dark: "oklch(0.75 0.13 50)" } # PRO badge, highlights
+
+    # Text Hierarchy - 4 levels, never more
+    text:
+      primary: { light: "oklch(0.15 0.01 250)", dark: "oklch(0.93 0.01 250)" }
+      secondary: { light: "oklch(0.45 0.02 250)", dark: "oklch(0.65 0.02 250)" }
+      tertiary: { light: "oklch(0.60 0.02 250)", dark: "oklch(0.50 0.02 250)" }
+      inverse: { light: "#FFFFFF", dark: "#0A0A0A" }
+
+  typography:
+    # Major Third Scale (1.25 ratio) - Harmonious legal reading rhythm
+    font_family:
+      sans: "'Inter', 'SF Pro Display', system-ui, sans-serif"
+      mono: "'JetBrains Mono', 'SF Mono', 'Consolas', monospace"
+      serif: "'Merriweather', 'Georgia', serif" # Sadece kanun alıntılarında
+    
+    scale: # All sizes in rem, based on 16px root
+      display: { size: 2.441, weight: 700, lh: 1.1, ls: -0.02, tracking: "tight" }
+      h1: { size: 1.953, weight: 700, lh: 1.2, ls: -0.015 }
+      h2: { size: 1.563, weight: 600, lh: 1.3, ls: -0.01 }
+      h3: { size: 1.25, weight: 600, lh: 1.4, ls: 0 }
+      body_l: { size: 1.125, weight: 400, lh: 1.6, ls: 0 } # Legal body text MINIMUM
+      body_m: { size: 1, weight: 400, lh: 1.6, ls: 0 }
+      body_s: { size: 0.875, weight: 400, lh: 1.5, ls: 0.01 }
+      caption: { size: 0.75, weight: 500, lh: 1.4, ls: 0.02 }
+      overline: { size: 0.6875, weight: 600, lh: 1.3, ls: 0.08, uppercase: true }
+      legal_quote: { size: 1.0625, weight: 400, lh: 1.65, style: "italic", family: "serif" }
+      code_block: { size: 0.8125, weight: 400, lh: 1.7, family: "mono" }
+
+    # Font feature settings for premium feel
+    features:
+      default: "'cv02', 'cv03', 'ss01'" # Inter alternate characters
+      numeric: "'tnum', 'lnum'" # Tabular lining figures for scores/dates
+      legal: "'liga', 'calt'" # Ligatures for readability
+
+  spacing: # Perfect Fourth Scale (1.333 ratio) - More breathing room than 4pt
+    unit: 4
+    scale:
+      xxs: 4   # 1x  - Inline icon gaps
+      xs: 8    # 2x  - Tight internal padding
+      sm: 12   # 3x  - Compact elements
+      md: 16   # 4x  - Standard internal padding
+      lg: 24   # 6x  - Section gaps, card padding
+      xl: 32   # 8x  - Major section separation
+      xxl: 48  # 12x - Screen top/bottom safe area
+      xxxl: 64 # 16x - Hero sections, major dividers
+      xxxxl: 96 # 24x - Page bottom breathing room
+
+  radius:
+    none: 0
+    sm: 6    # Badges, chips
+    md: 12   # Cards, inputs
+    lg: 20   # Modals, bottom sheets
+    xl: 28   # Hero cards, featured content
+    full: 9999 # Pills, avatars
+
+  shadow: # Multi-layer shadows for realistic depth
+    xs: "0 1px 2px oklch(0 0 0 / 0.04)"
+    sm: "0 1px 3px oklch(0 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.04)"
+    md: "0 4px 6px oklch(0 0 0 / 0.05), 0 2px 4px oklch(0 0 0 / 0.03)"
+    lg: "0 10px 15px oklch(0 0 0 / 0.06), 0 4px 6px oklch(0 0 0 / 0.04)"
+    xl: "0 20px 25px oklch(0 0 0 / 0.08), 0 8px 10px oklch(0 0 0 / 0.04)"
+    inner: "inset 0 2px 4px oklch(0 0 0 / 0.04)"
+    glow_brand: "0 0 20px oklch(0.50 0.18 250 / 0.15)"
+    glow_critical: "0 0 20px oklch(0.55 0.22 25 / 0.15)"
+
+  border:
+    subtle: "1px solid oklch(0 0 0 / 0.06)"
+    medium: "1px solid oklch(0 0 0 / 0.10)"
+    strong: "1px solid oklch(0 0 0 / 0.15)"
+    focus: "2px solid {brand.primary}"
+    error: "1.5px solid {risk.critical.base}"
+
+# -----------------------------------------------------------------------------
+# 2. ATOMIC COMPONENTS (Detailed States & Variants)
+# -----------------------------------------------------------------------------
+components:
+
+  Button:
+    base:
+      height: 48
+      padding_h: 24
+      padding_v: 0
+      radius: "{radius.full}"
+      font: "{typography.body_m}"
+      font_weight: 600
+      transition: "all 200ms cubic-bezier(0.4, 0, 0.2, 1)"
+      display: "inline-flex"
+      align_items: "center"
+      justify_content: "center"
+      gap: "{spacing.xs}"
+      min_touch_target: "48x48"
+    variants:
+      primary:
+        bg: "{brand.primary}"
+        color: "{text.inverse}"
+        shadow: "{shadow.sm}"
+        hover: { shadow: "{shadow.md}", transform: "translateY(-1px)" }
+        active: { transform: "translateY(0)", shadow: "{shadow.xs}" }
+        disabled: { opacity: 0.4, cursor: "not-allowed", shadow: "none" }
+      secondary:
+        bg: "transparent"
+        color: "{brand.primary}"
+        border: "{border.medium}"
+        hover: { bg: "{surface.inset}" }
+        active: { bg: "{surface.l1_card}" }
+      ghost:
+        bg: "transparent"
+        color: "{text.secondary}"
+        hover: { color: "{text.primary}", bg: "{surface.inset}" }
+      danger:
+        bg: "{risk.critical.base}"
+        color: "{text.inverse}"
+        shadow: "{shadow.sm}"
+        hover: { shadow: "{glow_critical}" }
+    sizes:
+      sm: { height: 36, padding_h: 16, font: "{typography.body_s}" }
+      md: { height: 48, padding_h: 24, font: "{typography.body_m}" }
+      lg: { height: 56, padding_h: 32, font: "{typography.h3}" }
+    icon_only:
+      width_equals_height: true
+      padding: 0
+      aria_label_required: true
+
+  RiskBadge:
+    description: "Multi-signal risk indicator. NEVER color-only."
+    base:
+      padding: "6px 12px"
+      radius: "{radius.sm}"
+      font: "{typography.caption}"
+      font_weight: 600
+      display: "inline-flex"
+      align_items: "center"
+      gap: 6
+      letter_spacing: 0.02
+    variants:
+      critical:
+        bg: "{risk.critical.subtle}"
+        color: "{risk.critical.base}"
+        border: "1px solid {risk.critical.border}"
+        icon: "shield-alert"
+        dot: { size: 6, bg: "{risk.critical.base}", animated: "pulse 2s infinite" }
+      warning:
+        bg: "{risk.warning.subtle}"
+        color: "{risk.warning.base}"
+        border: "1px solid {risk.warning.border}"
+        icon: "triangle-alert"
+      safe:
+        bg: "{risk.safe.subtle}"
+        color: "{risk.safe.base}"
+        border: "1px solid {risk.safe.border}"
+        icon: "circle-check"
+      info:
+        bg: "{surface.inset}"
+        color: "{text.secondary}"
+        border: "{border.subtle}"
+        icon: "info"
+    a11y:
+      role: "status"
+      announce: "{variant} risk: {label}"
+
+  ContractClauseCard:
+    description: "Core analysis unit. Premium accordion with layered information architecture."
+    container:
+      bg: "{surface.l1_card}"
+      radius: "{radius.md}"
+      border: "{border.subtle}"
+      shadow: "{shadow.xs}"
+      margin_bottom: "{spacing.sm}"
+      overflow: "hidden"
+      transition: "all 300ms cubic-bezier(0.4, 0, 0.2, 1)"
+    collapsed:
+      padding: "{spacing.lg}"
+      cursor: "pointer"
+      hover: { shadow: "{shadow.sm}", border_color: "oklch(0 0 0 / 0.10)" }
+      layout: "grid"
+      grid_template: "'badge title chevron' auto / auto 1fr auto"
+      gap: "{spacing.md}"
+      align_items: "center"
+      children:
+        badge: { area: "badge", component: "RiskBadge" }
+        title: 
+          area: "title"
+          font: "{typography.body_l}"
+          font_weight: 500
+          color: "{text.primary}"
+          truncate: true
+          max_lines: 1
+        chevron:
+          area: "chevron"
+          icon: "chevron-down"
+          size: 20
+          color: "{text.tertiary}"
+          transition: "transform 300ms ease"
+    expanded:
+      padding: "0"
+      shadow: "{shadow.lg}"
+      border_color: "{brand.primary}"
+      border_width: "1.5px"
+      chevron_rotation: "180deg"
+      sections:
+        header_bar:
+          padding: "{spacing.md} {spacing.lg}"
+          bg: "{surface.inset}"
+          border_bottom: "{border.subtle}"
+          display: "flex"
+          justify_content: "space-between"
+          align_items: "center"
+          clause_number: { font: "{typography.overline}", color: "{text.tertiary}" }
+          severity_label: { component: "RiskBadge", size: "sm" }
+        content_area:
+          padding: "{spacing.lg}"
+          blocks:
+            original_text:
+              label: { text: "📜 SÖZLEŞMEDE YAZAN", style: "overline", color: "{text.tertiary}", mb: "{spacing.xs}" }
+              content:
+                font: "{typography.legal_quote}"
+                color: "{text.primary}"
+                border_left: "3px solid {risk.critical.border}"
+                padding_left: "{spacing.md}"
+                bg: "{risk.critical.subtle}"
+                padding: "{spacing.md}"
+                radius: "0 {radius.sm} {radius.sm} 0"
+                margin_bottom: "{spacing.lg}"
+            legal_reference:
+              label: { text: "⚖️ KANUNDAKİ KARŞILIĞI", style: "overline", color: "{text.tertiary}", mb: "{spacing.xs}" }
+              content:
+                font: "{typography.body_m}"
+                color: "{text.primary}"
+                source_citation:
+                  display: "inline-flex"
+                  align_items: "center"
+                  gap: 4
+                  margin_top: "{spacing.xs}"
+                  font: "{typography.caption}"
+                  color: "{brand.primary}"
+                  text_decoration: "underline"
+                  text_underline_offset: 3
+                  hover: { color: "{brand.secondary}" }
+                  icon: { name: "external-link", size: 12 }
+                margin_bottom: "{spacing.lg}"
+            plain_language:
+              label: { text: "💡 NE ANLAMA GELİYOR?", style: "overline", color: "{text.tertiary}", mb: "{spacing.xs}" }
+              content:
+                font: "{typography.body_l}"
+                color: "{text.primary}"
+                highlight_keywords: { bg: "{brand.accent_warm}20", padding: "0 2px", radius: 2 }
+                margin_bottom: "{spacing.lg}"
+            suggested_revision:
+              label: { text: "✏️ ÖNERİLEN DÜZELTME", style: "overline", color: "{text.tertiary}", mb: "{spacing.xs}" }
+              container:
+                bg: "{surface.inset}"
+                border: "{border.subtle}"
+                radius: "{radius.sm}"
+                padding: "{spacing.md}"
+                position: "relative"
+              content:
+                font: "{typography.code_block}"
+                color: "{text.primary}"
+                white_space: "pre-wrap"
+              copy_button:
+                position: "absolute"
+                top: "{spacing.xs}"
+                right: "{spacing.xs}"
+                component: "Button"
+                variant: "ghost"
+                size: "sm"
+                icon: "copy"
+                tooltip: "Metni kopyala"
+                success_state: { icon: "check", color: "{risk.safe.base}", duration: 2000 }
+        action_footer:
+          padding: "{spacing.md} {spacing.lg}"
+          border_top: "{border.subtle}"
+          display: "flex"
+          gap: "{spacing.sm}"
+          justify_content: "flex-end"
+          buttons:
+            ask_lawyer: { variant: "secondary", size: "sm", icon: "message-square", label: "Avukata Sor" }
+            share: { variant: "ghost", size: "sm", icon: "share-2", label: "Paylaş" }
+
+  ScoreRadial:
+    description: "Premium gauge with animated gradient and contextual feedback."
+    size: 160
+    stroke_width: 12
+    track:
+      color: "{surface.inset}"
+      stroke_linecap: "round"
+    progress:
+      stroke_linecap: "round"
+      gradient:
+        critical: ["{risk.critical.base}", "{risk.warning.base}"]
+        warning: ["{risk.warning.base}", "{brand.accent_warm}"]
+        safe: ["{brand.primary}", "{risk.safe.base}"]
+      animation:
+        type: "stroke-dashoffset"
+        duration: 1200
+        easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" # Spring-like overshoot
+        delay: 200
+    center_content:
+      score_value:
+        font: "{typography.display}"
+        font_features: "{typography.features.numeric}"
+        color: "{text.primary}"
+        animation: "countUp 1000ms ease-out"
+      score_label:
+        font: "{typography.caption}"
+        color: "{text.secondary}"
+        margin_top: "{spacing.xxs}"
+      status_text:
+        font: "{typography.body_s}"
+        font_weight: 600
+        margin_top: "{spacing.xs}"
+        dynamic_color: true # Matches risk level
+    outer_ring: # Decorative premium touch
+      size: 180
+      stroke_width: 1
+      color: "{border.subtle}"
+      dash_array: "4 8"
+      animation: "rotate 60s linear infinite"
+
+  UploadDropzone:
+    description: "Multi-modal upload with real-time validation feedback."
+    container:
+      min_height: 240
+      border: "2px dashed {border.medium}"
+      radius: "{radius.lg}"
+      bg: "{surface.l1_card}"
+      padding: "{spacing.xxl}"
+      display: "flex"
+      flex_direction: "column"
+      align_items: "center"
+      justify_content: "center"
+      text_align: "center"
+      transition: "all 200ms ease"
+      position: "relative"
+      overflow: "hidden"
+    states:
+      idle:
+        border_color: "{border.medium}"
+        icon_color: "{text.tertiary}"
+      hover:
+        border_color: "{brand.primary}"
+        bg: "{brand.primary}08"
+        icon_color: "{brand.primary}"
+      drag_over:
+        border_color: "{brand.primary}"
+        border_style: "solid"
+        bg: "{brand.primary}12"
+        scale: 1.01
+        shadow: "{glow_brand}"
+      uploading:
+        border_style: "solid"
+        border_color: "{brand.primary}"
+        progress_overlay:
+          position: "absolute"
+          bottom: 0
+          left: 0
+          height: "4px"
+          bg: "{brand.primary}"
+          transition: "width 300ms ease"
+      error:
+        border_color: "{risk.critical.base}"
+        bg: "{risk.critical.subtle}"
+        icon: { name: "circle-x", color: "{risk.critical.base}" }
+        message: { font: "{typography.body_s}", color: "{risk.critical.base}", mt: "{spacing.sm}" }
+      success:
+        border_color: "{risk.safe.base}"
+        bg: "{risk.safe.subtle}"
+        icon: { name: "circle-check", color: "{risk.safe.base}" }
+        checkmark_animation: "drawCheck 400ms ease-out"
+    content:
+      icon: { size: 56, mb: "{spacing.md}", transition: "transform 200ms ease" }
+      title: { font: "{typography.h3}", color: "{text.primary}", mb: "{spacing.xs}" }
+      subtitle: { font: "{typography.body_s}", color: "{text.secondary}", mb: "{spacing.lg}" }
+      supported_formats: { font: "{typography.caption}", color: "{text.tertiary}" }
+      cta_button: { component: "Button", variant: "primary", size: "md", mt: "{spacing.md}" }
+
+  FilterChipGroup:
+    description: "Horizontal scrollable filter with active state animation."
+    container:
+      display: "flex"
+      gap: "{spacing.xs}"
+      overflow_x: "auto"
+      hide_scrollbar: true
+      padding: "{spacing.xxs} {spacing.md}" # Extra horizontal padding for edge fade
+      mask_image: "linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent)"
+    chip:
+      padding: "8px 16px"
+      radius: "{radius.full}"
+      font: "{typography.body_s}"
+      font_weight: 500
+      white_space: "nowrap"
+      border: "{border.subtle}"
+      transition: "all 200ms ease"
+      display: "inline-flex"
+      align_items: "center"
+      gap: 6
+      inactive:
+        bg: "{surface.l1_card}"
+        color: "{text.secondary}"
+        hover: { bg: "{surface.inset}", color: "{text.primary}" }
+      active:
+        bg: "{brand.primary}"
+        color: "{text.inverse}"
+        border_color: "{brand.primary}"
+        shadow: "{shadow.sm}"
+        icon: { size: 14, opacity: 0.9 }
+      count_badge:
+        ml: 4
+        font: "{typography.caption}"
+        font_size: 10
+        bg: "currentColor"
+        opacity: 0.2
+        padding: "2px 6px"
+        radius: "{radius.full}"
+
+  BottomSheet:
+    description: "Premium modal alternative for mobile. Gesture-driven."
+    backdrop:
+      bg: "oklch(0 0 0 / 0.4)"
+      blur: "8px"
+      transition: "opacity 300ms ease"
+    sheet:
+      bg: "{surface.l4_modal}"
+      radius: "{radius.lg} {radius.lg} 0 0"
+      shadow: "{shadow.xl}"
+      max_height: "85vh"
+      padding_top: "{spacing.md}"
+      enter_animation: "translateY(100%) → translateY(0) 400ms cubic-bezier(0.32, 0.72, 0, 1)"
+      exit_animation: "translateY(0) → translateY(100%) 300ms ease-in"
+    handle:
+      width: 40
+      height: 4
+      bg: "{text.tertiary}"
+      radius: "{radius.full}"
+      margin: "0 auto {spacing.md}"
+      opacity: 0.4
+    header:
+      padding: "0 {spacing.lg} {spacing.md}"
+      display: "flex"
+      justify_content: "space-between"
+      align_items: "center"
+      title: { font: "{typography.h2}" }
+      close_button: { component: "Button", variant: "ghost", size: "sm", icon: "x" }
+    content:
+      padding: "0 {spacing.lg} {spacing.xxl}"
+      scrollable: true
+      overscroll_behavior: "contain"
+
+  ToastNotification:
+    description: "Non-blocking feedback with premium micro-animation."
+    container:
+      position: "fixed"
+      bottom: "{spacing.xxl}"
+      left: "50%"
+      transform: "translateX(-50%)"
+      min_width: 280
+      max_width: "calc(100% - 48px)"
+      bg: "{surface.l2_elevated}"
+      border: "{border.subtle}"
+      radius: "{radius.md}"
+      shadow: "{shadow.xl}"
+      padding: "{spacing.md} {spacing.lg}"
+      display: "flex"
+      align_items: "center"
+      gap: "{spacing.sm}"
+      z_index: 1000
+    enter: "translateY(20px) opacity(0) → translateY(0) opacity(1) 300ms spring"
+    exit: "opacity(1) → opacity(0) 200ms ease"
+    auto_dismiss: 3000
+    variants:
+      success: { icon: "check-circle", color: "{risk.safe.base}" }
+      error: { icon: "alert-circle", color: "{risk.critical.base}" }
+      info: { icon: "info", color: "{brand.primary}" }
+    content:
+      message: { font: "{typography.body_s}", font_weight: 500, flex: 1 }
+      action: { font: "{typography.body_s}", font_weight: 600, color: "{brand.primary}", cursor: "pointer" }
+    progress_bar:
+      position: "absolute"
+      bottom: 0
+      left: 0
+      height: 3
+      bg: "currentColor"
+      opacity: 0.3
+      animation: "shrinkWidth 3000ms linear forwards"
+
+# -----------------------------------------------------------------------------
+# 3. SCREEN COMPOSITIONS (Premium Layout Architecture)
+# -----------------------------------------------------------------------------
+screens:
+
+  HomeScreen:
+    route: "/"
+    layout: "safe_area_aware"
+    scroll:
+      enabled: true
+      bounce: true # iOS native feel
+      shows_indicator: false
+    background: "{surface.l0_base}"
+    sections:
+      header:
+        padding: "{spacing.lg} {spacing.lg} {spacing.md}"
+        display: "flex"
+        justify_content: "space-between"
+        align_items: "center"
+        logo:
+          type: "wordmark"
+          height: 28
+          color: "{text.primary}"
+        avatar:
+          size: 40
+          border: "2px solid {surface.l1_card}"
+          shadow: "{shadow.sm}"
+          badge: # PRO indicator
+            position: "bottom_right"
+            size: 14
+            bg: "{brand.accent_warm}"
+            icon: "crown"
+            color: "white"
+            border: "2px solid {surface.l0_base}"
+
+      hero_score:
+        padding: "{spacing.xl} {spacing.lg}"
+        display: "flex"
+        flex_direction: "column"
+        align_items: "center"
+        component: "ScoreRadial"
+        metadata:
+          margin_top: "{spacing.lg}"
+          text_align: "center"
+          contract_name: { font: "{typography.h3}", color: "{text.primary}" }
+          address: { font: "{typography.body_s}", color: "{text.secondary}", mt: "{spacing.xxs}" }
+          date: { font: "{typography.caption}", color: "{text.tertiary}", mt: "{spacing.xxs}" }
+        contextual_tip:
+          margin_top: "{spacing.md}"
+          padding: "{spacing.sm} {spacing.md}"
+          bg: "{brand.primary}08"
+          radius: "{radius.sm}"
+          border: "1px solid {brand.primary}15"
+          display: "flex"
+          align_items: "center"
+          gap: "{spacing.xs}"
+          icon: { name: "lightbulb", size: 16, color: "{brand.primary}" }
+          text: { font: "{typography.caption}", color: "{brand.primary}" }
+
+      quick_actions:
+        padding: "0 {spacing.lg}"
+        margin_top: "{spacing.xl}"
+        grid:
+          columns: 2
+          gap: "{spacing.md}"
+        card:
+          bg: "{surface.l1_card}"
+          border: "{border.subtle}"
+          radius: "{radius.md}"
+          padding: "{spacing.lg}"
+          shadow: "{shadow.xs}"
+          transition: "all 200ms ease"
+          hover: { shadow: "{shadow.md}", transform: "translateY(-2px)" }
+          active: { transform: "scale(0.98)" }
+          icon_container:
+            width: 48
+            height: 48
+            radius: "{radius.md}"
+            bg: "{brand.primary}10"
+            display: "flex"
+            align_items: "center"
+            justify_content: "center"
+            icon: { size: 24, color: "{brand.primary}" }
+            margin_bottom: "{spacing.md}"
+          label: { font: "{typography.body_m}", font_weight: 600, color: "{text.primary}" }
+          description: { font: "{typography.caption}", color: "{text.secondary}", mt: "{spacing.xxs}" }
+          pro_badge: # Only on lawyer card
+            position: "absolute"
+            top: "{spacing.sm}"
+            right: "{spacing.sm}"
+            font: "{typography.overline}"
+            font_size: 9
+            bg: "{brand.accent_warm}"
+            color: "white"
+            padding: "2px 6px"
+            radius: "{radius.sm}"
+
+      recent_analyses:
+        margin_top: "{spacing.xxl}"
+        padding: "0 {spacing.lg} {spacing.xxxxl}"
+        section_header:
+          display: "flex"
+          justify_content: "space-between"
+          align_items: "baseline"
+          margin_bottom: "{spacing.md}"
+          title: { font: "{typography.h2}" }
+          view_all: { font: "{typography.body_s}", color: "{brand.primary}", font_weight: 500 }
+        list:
+          component: "ContractClauseCard"
+          gap: "{spacing.sm}"
+          empty_state:
+            padding: "{spacing.xxl}"
+            text_align: "center"
+            illustration: { height: 120, opacity: 0.6, mb: "{spacing.md}" }
+            title: { font: "{typography.h3}", color: "{text.primary}", mb: "{spacing.xs}" }
+            description: { font: "{typography.body_s}", color: "{text.secondary}", mb: "{spacing.lg}" }
+            cta: { component: "Button", variant: "primary", label: "İlk Sözleşmeni Tara" }
+
+  AnalysisResultScreen:
+    route: "/analysis/:id"
+    layout: "nested_scroll_with_sticky_elements"
+    background: "{surface.l0_base}"
+    
+    sticky_header_zone:
+      position: "sticky"
+      top: 0
+      z_index: 100
+      bg: "{surface.l3_overlay}"
+      backdrop_filter: "blur(12px) saturate(180%)"
+      border_bottom: "{border.subtle}"
+      compact_score:
+        height: 64
+        padding: "0 {spacing.lg}"
+        display: "flex"
+        align_items: "center"
+        justify_content: "space-between"
+        score_mini:
+          display: "flex"
+          align_items: "center"
+          gap: "{spacing.sm}"
+          radial: { size: 36, stroke_width: 4 }
+          value: { font: "{typography.h3}", font_features: "tnum" }
+          label: { font: "{typography.caption}", color: "{text.secondary}" }
+        actions:
+          display: "flex"
+          gap: "{spacing.xs}"
+          button: { component: "Button", variant: "ghost", size: "sm", icon_only: true }
+
+    filter_zone:
+      position: "sticky"
+      top: 64
+      z_index: 99
+      bg: "{surface.l3_overlay}"
+      backdrop_filter: "blur(12px) saturate(180%)"
+      padding: "{spacing.sm} 0"
+      component: "FilterChipGroup"
+
+    content_zone:
+      padding: "{spacing.md} {spacing.lg} {spacing.xxxxl}"
+      padding_top: 140 # Header + filter clearance
+      virtualized_list:
+        component: "ContractClauseCard"
+        estimated_height: 88
+        overscan: 5
+        key_extractor: "clause.id"
+
+    floating_action_bar:
+      position: "fixed"
+      bottom: "{spacing.xxl}"
+      left: "{spacing.lg}"
+      right: "{spacing.lg}"
+      z_index: 90
+      bg: "{surface.l2_elevated}"
+      border: "{border.subtle}"
+      radius: "{radius.lg}"
+      shadow: "{shadow.xl}"
+      padding: "{spacing.md}"
+      display: "flex"
+      gap: "{spacing.sm}"
+      enter_animation: "translateY(100px) → translateY(0) 500ms spring delay(300)"
+      primary_action:
+        component: "Button"
+        variant: "primary"
+        flex: 2
+        icon: "file-down"
+        label: "PDF Rapor İndir"
+      secondary_actions:
+        display: "flex"
+        flex: 1
+        gap: "{spacing.xxs}"
+        button: { component: "Button", variant: "secondary", flex: 1, icon_only: true }
+
+  UploadProcessingScreen:
+    route: "/upload/process"
+    layout: "centered_safe_area"
+    background: "{surface.l0_base}"
+    content:
+      max_width: 400
+      padding: "{spacing.xxl}"
+      display: "flex"
+      flex_direction: "column"
+      align_items: "center"
+      text_align: "center"
+
+    stepper:
+      margin_bottom: "{spacing.xxl}"
+      width: "100%"
+      step:
+        display: "flex"
+        gap: "{spacing.md}"
+        padding_bottom: "{spacing.lg}"
+        position: "relative"
+        connector_line:
+          position: "absolute"
+          left: 19 # Icon center alignment
+          top: 40
+          bottom: 0
+          width: 2
+          bg: "{border.subtle}"
+          last_child: { display: "none" }
+        icon_container:
+          width: 40
+          height: 40
+          radius: "{radius.full}"
+          display: "flex"
+          align_items: "center"
+          justify_content: "center"
+          z_index: 1
+          transition: "all 400ms ease"
+          pending: { bg: "{surface.inset}", color: "{text.tertiary}", border: "{border.subtle}" }
+          active: { bg: "{brand.primary}", color: "white", shadow: "{glow_brand}", scale: 1.1 }
+          completed: { bg: "{risk.safe.base}", color: "white" }
+          icon: { size: 20 }
+        text:
+          padding_top: "{spacing.xxs}"
+          label: { font: "{typography.body_m}", font_weight: 500, transition: "color 300ms" }
+          sublabel: { font: "{typography.caption}", color: "{text.tertiary}", mt: "{spacing.xxs}" }
+          active_label_color: "{text.primary}"
+          completed_label_color: "{text.secondary}"
+
+    did_you_know:
+      margin_top: "{spacing.xl}"
+      width: "100%"
+      bg: "{surface.l1_card}"
+      border: "{border.subtle}"
+      radius: "{radius.md}"
+      padding: "{spacing.lg}"
+      text_align: "left"
+      header:
+        display: "flex"
+        align_items: "center"
+        gap: "{spacing.xs}"
+        margin_bottom: "{spacing.sm}"
+        icon: { name: "sparkles", size: 18, color: "{brand.accent_warm}" }
+        label: { font: "{typography.overline}", color: "{brand.accent_warm}" }
+      content:
+        font: "{typography.body_s}"
+        color: "{text.secondary}"
+        line_height: 1.6
+      transition: "opacity 400ms ease, transform 400ms ease"
+      rotation:
+        interval: 6000
+        exit: "opacity 0, translateY(-10px)"
+        enter: "opacity 0 translateY(10px) → opacity 1 translateY(0)"
+
+# -----------------------------------------------------------------------------
+# 4. MOTION SYSTEM (Choreographed, not random)
+# -----------------------------------------------------------------------------
+motion:
+  easings:
+    standard: "cubic-bezier(0.4, 0, 0.2, 1)"
+    decelerate: "cubic-bezier(0, 0, 0.2, 1)" # Entering elements
+    accelerate: "cubic-bezier(0.4, 0, 1, 1)" # Exiting elements
+    spring: "cubic-bezier(0.34, 1.56, 0.64, 1)" # Playful, bouncy interactions
+    smooth: "cubic-bezier(0.45, 0, 0.55, 1)" # Symmetrical, calm transitions
+
+  durations:
+    instant: 100 # Micro-feedback (hover, press)
+    fast: 200 # State changes (toggle, chip select)
+    normal: 300 # Expand/collapse, toast
+    slow: 400 # Page transitions, bottom sheet
+    deliberate: 600 # Score animation, stepper progression
+
+  choreography:
+    page_enter:
+      sequence: "stagger_children"
+      stagger_delay: 50
+      child_animation: "opacity 0→1 + translateY(12px→0)"
+      easing: "decelerate"
+      duration: "slow"
+    accordion_expand:
+      height: { duration: "normal", easing: "standard" }
+      content_fade: { delay: 100, duration: "fast", easing: "decelerate" }
+      icon_rotate: { duration: "normal", easing: "smooth" }
+    score_count_up:
+      number: { duration: 1000, easing: "decelerate" }
+      ring_fill: { duration: 1200, easing: "spring", delay: 200 }
+      status_text: { delay: 800, duration: "fast", easing: "decelerate" }
+    list_item_appear:
+      type: "stagger_from_top"
+      stagger: 40
+      animation: "opacity 0→1 + translateY(8px→0)"
+      duration: "fast"
+      easing: "decelerate"
+
+  reduced_motion_override:
+    disable: ["stagger", "spring", "translateY", "scale", "rotate"]
+    replace_with: "opacity 0→1, duration: instant"
+    keep: ["color_transition", "opacity_fade"]
+
+# -----------------------------------------------------------------------------
+# 5. EDGE CASES & ERROR HANDLING UI
+# -----------------------------------------------------------------------------
+edge_cases:
+  network_offline:
+    banner:
+      position: "top"
+      bg: "{risk.warning.subtle}"
+      border_bottom: "1px solid {risk.warning.border}"
+      padding: "{spacing.sm} {spacing.lg}"
+      display: "flex"
+      align_items: "center"
+      gap: "{spacing.xs}"
+      icon: { name: "wifi-off", size: 16, color: "{risk.warning.base}" }
+      text: { font: "{typography.caption}", color: "{risk.warning.base}", font_weight: 500 }
+    cached_content_indicator:
+      position: "absolute"
+      top: "{spacing.sm}"
+      right: "{spacing.sm}"
+      font: "{typography.overline}"
+      font_size: 9
+      color: "{text.tertiary}"
+      bg: "{surface.inset}"
+      padding: "2px 8px"
+      radius: "{radius.sm}"
+
+  ocr_failure:
+    inline_feedback:
+      within: "UploadDropzone"
+      state: "error"
+      retry_button: { component: "Button", variant: "secondary", size: "sm", mt: "{spacing.md}", label: "Tekrar Dene" }
+      alternative_options:
+        margin_top: "{spacing.lg}"
+        divider: { text: "veya", font: "{typography.caption}", color: "{text.tertiary}", my: "{spacing.md}" }
+        manual_input: { component: "Button", variant: "ghost", size: "sm", icon: "keyboard", label: "Manuel Giriş" }
+
+  long_clause_text:
+    collapsed: { max_lines: 2, gradient_fade: "linear-gradient(to bottom, transparent, {surface.l1_card})" }
+    expanded: { max_height: "40vh", overflow_y: "auto", custom_scrollbar: true }
+    read_more_trigger:
+      font: "{typography.body_s}"
+      color: "{brand.primary}"
+      font_weight: 500
+      cursor: "pointer"
+      padding_top: "{spacing.xs}"
+
+  premium_paywall:
+    trigger: "Tap on PRO feature without subscription"
+    bottom_sheet:
+      component: "BottomSheet"
+      illustration: { height: 160, mb: "{spacing.lg}" }
+      title: { font: "{typography.h1}", text_align: "center", mb: "{spacing.sm}" }
+      benefits_list:
+        item:
+          display: "flex"
+          gap: "{spacing.sm}"
+          align_items: "flex-start"
+          margin_bottom: "{spacing.md}"
+          icon: { name: "check", size: 18, color: "{risk.safe.base}", mt: 2 }
+          text: { font: "{typography.body_m}", color: "{text.secondary}" }
+      pricing_cards:
+        display: "flex"
+        gap: "{spacing.sm}"
+        margin: "{spacing.lg} 0"
+        card:
+          flex: 1
+          border: "{border.medium}"
+          radius: "{radius.md}"
+          padding: "{spacing.md}"
+          text_align: "center"
+          selected: { border_color: "{brand.primary}", bg: "{brand.primary}08", shadow: "{glow_brand}" }
+          plan_name: { font: "{typography.overline}", mb: "{spacing.xxs}" }
+          price: { font: "{typography.h2}", font_features: "tnum" }
+          period: { font: "{typography.caption}", color: "{text.tertiary}" }
+      cta: { component: "Button", variant: "primary", size: "lg", full_width: true, label: "Premium'a Geç" }
+      restore_purchase: { font: "{typography.caption}", color: "{text.tertiary}", text_align: "center", mt: "{spacing.md}", text_decoration: "underline" }
+
+# -----------------------------------------------------------------------------
+# 6. PLATFORM-SPECIFIC ADAPTATIONS
+# -----------------------------------------------------------------------------
+platform_adaptations:
+  ios:
+    font_family_override: "'SF Pro Display', 'SF Pro Text', system-ui"
+    navigation: "native_tab_bar"
+    gestures: "swipe_back_enabled, bottom_sheet_native_dismiss"
+    haptics: "UIImpactFeedbackGenerator(.light/.medium/.heavy)"
+    safe_area: "respect_notch_and_home_indicator"
+    blur: "UIVisualEffectView(.systemUltraThinMaterial)"
+  
+  android:
+    font_family_override: "'Roboto', system-ui"
+    navigation: "material3_navigation_bar"
+    gestures: "predictive_back_animation"
+    haptics: "VibrationEffect(EFFECT_CLICK/EFFECT_TICK)"
+    safe_area: "WindowInsetsCompat"
+    blur: "RenderEffect.createBlurEffect (API 31+), fallback to semi-transparent"
+
+# =============================================================================
+# END OF PREMIUM UI SPECIFICATION v2.0
+# =============================================================================

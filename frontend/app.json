@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "KiraAI",
+    "slug": "kiraai",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#FAFAFA"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kiraai.app"
+    },
+    "android": {
+      "package": "com.kiraai.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#FAFAFA"
+      },
+      "permissions": [
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "INTERNET"
+      ]
+    },
+    "plugins": []
+  }
+}

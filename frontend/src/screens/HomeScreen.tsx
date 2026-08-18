@@ -1,0 +1,410 @@
+// Source: frontend.yaml → screens.HomeScreen (100% Client-Side On-Device AI)
+
+import React, { useEffect, useState } from "react";
+import {
+  Platform,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import {
+  Crown,
+  FileSearch,
+  FileText,
+  Lightbulb,
+  Scale,
+  Sparkles,
+  UploadCloud,
+} from "lucide-react-native";
+import { BottomSheet } from "../components/BottomSheet";
+import { Button } from "../components/Button";
+import { ContractClauseCard } from "../components/ContractClauseCard";
+import { ScoreRadial } from "../components/ScoreRadial";
+import { ContractAnalysisData } from "../services/contractAnalysisService";
+import { LocalContractStorage } from "../services/contractStorage";
+import { colors } from "../tokens/colors";
+import { radius } from "../tokens/radius";
+import { spacing } from "../tokens/spacing";
+import { typography } from "../tokens/typography";
+
+export interface HomeScreenProps {
+  onNavigateToUpload: () => void;
+  onNavigateToAnalysis: (id: string) => void;
+}
+
+export const HomeScreen: React.FC<HomeScreenProps> = ({
+  onNavigateToUpload,
+  onNavigateToAnalysis,
+}) => {
+  const [paywallVisible, setPaywallVisible] = useState(false);
+  const [latestAnalysis, setLatestAnalysis] = useState<ContractAnalysisData | null>(null);
+
+  useEffect(() => {
+    async function loadStored() {
+      const all = await LocalContractStorage.getAllAnalyses();
+      if (all && all.length > 0) {
+        setLatestAnalysis(all[0]);
+      }
+    }
+    loadStored();
+  }, []);
+
+  const contractScore = latestAnalysis ? latestAnalysis.overallScore : 72;
+  const contractName = latestAnalysis ? latestAnalysis.filename : "Kadıköy Daire Kira Sözleşmesi";
+  const clauses = latestAnalysis ? latestAnalysis.clauses : [];
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        bounces={true}
+        contentContainerStyle={styles.scrollContainer}
+      >
+        {/* 1. Header Section */}
+        <View style={styles.header}>
+          <View style={styles.logoRow}>
+            <Scale size={24} color={colors.brand.primary.light} />
+            <Text style={styles.logoText}>KiraAI</Text>
+          </View>
+
+          {/* User Avatar with PRO Badge */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Kullanıcı Profili ve PRO Durumu"
+            onPress={() => setPaywallVisible(true)}
+            style={styles.avatarContainer}
+          >
+            <View style={styles.avatarCircle}>
+              <Text style={styles.avatarInitials}>MK</Text>
+            </View>
+            <View style={styles.proCrownBadge}>
+              <Crown size={8} color="#FFFFFF" />
+            </View>
+          </Pressable>
+        </View>
+
+        {/* 2. Hero Score Section */}
+        <View style={styles.heroScore}>
+          <ScoreRadial score={contractScore} />
+
+          <View style={styles.scoreMetadata}>
+            <Text style={styles.contractName} numberOfLines={1}>{contractName}</Text>
+            <Text style={styles.contractAddress}>Yerel Cihaz İncelemesi (TBK Uyumlu)</Text>
+            <Text style={styles.contractDate}>
+              {latestAnalysis ? `Analiz Tarihi: ${new Date().toLocaleDateString("tr-TR")}` : "Son Güncelleme: 17 Ağustos 2026"}
+            </Text>
+          </View>
+
+          {/* Contextual Tip */}
+          <View style={styles.contextualTip}>
+            <Lightbulb size={16} color={colors.brand.primary.light} />
+            <Text style={styles.contextualTipText}>
+              Tahliye taahhütnamesi ve muacceliyet maddeleri kiracı aleyhine emredici yasa maddelerine aykırılık teşkil edebilir.
+            </Text>
+          </View>
+        </View>
+
+        {/* 3. Quick Actions (2 Columns) */}
+        <View style={styles.quickActions}>
+          {/* Action 1: Scan New Contract */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Yeni Sözleşme Tara"
+            onPress={onNavigateToUpload}
+            style={styles.actionCard}
+          >
+            <View style={styles.actionIconBox}>
+              <UploadCloud size={24} color={colors.brand.primary.light} />
+            </View>
+            <Text style={styles.actionLabel}>Sözleşme Tara</Text>
+            <Text style={styles.actionDesc}>PDF veya fotoğraf yükle</Text>
+          </Pressable>
+
+          {/* Action 2: Ask Lawyer (PRO) */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Avukata Danış"
+            onPress={() => setPaywallVisible(true)}
+            style={styles.actionCard}
+          >
+            <View style={styles.proBadgeCard}>
+              <Text style={styles.proBadgeCardText}>PRO</Text>
+            </View>
+            <View style={styles.actionIconBox}>
+              <FileSearch size={24} color={colors.brand.primary.light} />
+            </View>
+            <Text style={styles.actionLabel}>Avukata Danış</Text>
+            <Text style={styles.actionDesc}>Hukuki uzman görüşü al</Text>
+          </Pressable>
+        </View>
+
+        {/* 4. Recent Analyses */}
+        <View style={styles.recentAnalysesSection}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>İncelenen Maddeler</Text>
+            <Pressable onPress={() => onNavigateToAnalysis(latestAnalysis?.id || "demo-id")}>
+              <Text style={styles.viewAllText}>Tümünü Gör</Text>
+            </Pressable>
+          </View>
+
+          {/* List of Analyzed Clauses */}
+          {clauses.length > 0 ? (
+            clauses.slice(0, 3).map((item) => (
+              <ContractClauseCard
+                key={item.id}
+                clauseNumber={item.clauseNumber}
+                title={item.title}
+                riskLevel={item.riskLevel}
+                riskScore={item.riskScore}
+                originalText={item.originalText}
+                legalReferenceTitle={item.legalReferenceTitle}
+                legalReferenceCitation={item.legalReferenceCitation}
+                plainLanguageExplanation={item.plainLanguageExplanation}
+                suggestedRevision={item.suggestedRevision}
+                onAskLawyer={() => setPaywallVisible(true)}
+              />
+            ))
+          ) : (
+            <>
+              <ContractClauseCard
+                clauseNumber="1"
+                title="Tahliye Taahhütnamesi ve Tarih Boşluğu"
+                riskLevel="critical"
+                riskScore={92}
+                originalText="Kiracı, kiralanan taşınmazı sözleşme bitiminde kayıtsız şartsız tahliye edeceğini peşinen taahhüt eder."
+                legalReferenceTitle="TBK Madde 352 & Yargıtay HGK E. 2020/6-123"
+                legalReferenceCitation="[Kaynak: tbk 352]"
+                plainLanguageExplanation="Kira sözleşmesiyle aynı gün imzalanan tahliye taahhütnameleri Yargıtay içtihatlarına göre baskı altında verildiği karinesiyle geçersiz sayılabilir."
+                suggestedRevision="Tahliye taahhüdü sözleşme kurulduktan sonraki makul bir tarihte ayrıca düzenlenmelidir."
+                onAskLawyer={() => setPaywallVisible(true)}
+              />
+
+              <ContractClauseCard
+                clauseNumber="2"
+                title="Kira Artış Oranı ve TÜFE Sınırı"
+                riskLevel="warning"
+                riskScore={45}
+                originalText="Yıllık kira artışı TÜFE + %10 oranında yapılacaktır."
+                legalReferenceTitle="TBK Madde 344 - Kira Bedelinin Belirlenmesi"
+                legalReferenceCitation="[Kaynak: tbk 344]"
+                plainLanguageExplanation="Kira artış oranı bir önceki kira yılının TÜFE on iki aylık ortalamasını geçemez. Fazla artış talebi yasal olarak geçersizdir."
+                suggestedRevision="Yenilenen kira dönemlerinde uygulanacak kira bedeli artışı, bir önceki kira yılındaki TÜFE 12 aylık ortalamasını geçemez."
+                onAskLawyer={() => setPaywallVisible(true)}
+              />
+            </>
+          )}
+        </View>
+      </ScrollView>
+
+      {/* Paywall BottomSheet */}
+      <BottomSheet
+        visible={paywallVisible}
+        title="KiraAI PRO"
+        onClose={() => setPaywallVisible(false)}
+      >
+        <View style={{ alignItems: "center", paddingVertical: spacing.scale.md }}>
+          <Crown size={48} color={colors.brand.accent_warm.light} />
+          <Text style={{ fontSize: typography.scale.h2.sizePx, fontWeight: "700", marginTop: spacing.scale.md, textAlign: "center" }}>
+            Hukuki Riskleri Sıfırlayın
+          </Text>
+          <Text style={{ fontSize: typography.scale.body_m.sizePx, color: colors.text.secondary.light, textAlign: "center", marginTop: spacing.scale.xs }}>
+            Uzman avukat incelemesi ve sınırsız sözleşme analizi için PRO plana geçin.
+          </Text>
+          <Button
+            variant="primary"
+            size="lg"
+            label="Premium'a Geç (₺199/ay)"
+            fullWidth
+            style={{ marginTop: spacing.scale.xl }}
+            onPress={() => setPaywallVisible(false)}
+          />
+        </View>
+      </BottomSheet>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.surface.l0_base.light,
+  },
+  scrollContainer: {
+    paddingBottom: spacing.scale.xxxxl,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.scale.lg,
+    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 28) + 12 : spacing.scale.md,
+    paddingBottom: spacing.scale.sm,
+  },
+  logoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.scale.xs,
+  },
+  logoText: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: typography.scale.h3.sizePx,
+    fontWeight: "700",
+    color: colors.brand.primary.light,
+    letterSpacing: -0.5,
+  },
+  avatarContainer: {
+    position: "relative",
+  },
+  avatarCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface.inset.light,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.06)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarInitials: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: typography.scale.caption.sizePx,
+    fontWeight: "600",
+    color: colors.text.primary.light,
+  },
+  proCrownBadge: {
+    position: "absolute",
+    top: -2,
+    right: -2,
+    width: 14,
+    height: 14,
+    borderRadius: radius.full,
+    backgroundColor: colors.brand.accent_warm.light,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  heroScore: {
+    alignItems: "center",
+    paddingHorizontal: spacing.scale.lg,
+    paddingVertical: spacing.scale.lg,
+    marginTop: spacing.scale.xs,
+  },
+  scoreMetadata: {
+    alignItems: "center",
+    marginTop: spacing.scale.md,
+  },
+  contractName: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: typography.scale.h3.sizePx,
+    fontWeight: "700",
+    color: colors.text.primary.light,
+    marginBottom: spacing.scale.xxs,
+    textAlign: "center",
+  },
+  contractAddress: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: typography.scale.caption.sizePx,
+    color: colors.text.secondary.light,
+    marginBottom: spacing.scale.xxs,
+  },
+  contractDate: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: typography.scale.caption.sizePx,
+    color: colors.text.tertiary.light,
+  },
+  contextualTip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.scale.xs,
+    backgroundColor: colors.surface.l1_card.light,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.06)",
+    borderRadius: radius.md,
+    paddingVertical: spacing.scale.sm,
+    paddingHorizontal: spacing.scale.md,
+    marginTop: spacing.scale.lg,
+  },
+  contextualTipText: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: typography.scale.caption.sizePx,
+    color: colors.text.secondary.light,
+    flex: 1,
+    lineHeight: typography.scale.caption.sizePx * 1.4,
+  },
+  quickActions: {
+    flexDirection: "row",
+    gap: spacing.scale.md,
+    paddingHorizontal: spacing.scale.lg,
+    marginVertical: spacing.scale.md,
+  },
+  actionCard: {
+    flex: 1,
+    backgroundColor: colors.surface.l1_card.light,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.06)",
+    borderRadius: radius.lg,
+    padding: spacing.scale.lg,
+    position: "relative",
+  },
+  actionIconBox: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface.inset.light,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.scale.sm,
+  },
+  actionLabel: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: typography.scale.body_m.sizePx,
+    fontWeight: "600",
+    color: colors.text.primary.light,
+    marginBottom: spacing.scale.xxs,
+  },
+  actionDesc: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: typography.scale.caption.sizePx,
+    color: colors.text.tertiary.light,
+  },
+  proBadgeCard: {
+    position: "absolute",
+    top: spacing.scale.sm,
+    right: spacing.scale.sm,
+    backgroundColor: colors.brand.accent_warm.light,
+    paddingHorizontal: spacing.scale.xs,
+    paddingVertical: 2,
+    borderRadius: radius.sm,
+  },
+  proBadgeCardText: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
+  recentAnalysesSection: {
+    paddingHorizontal: spacing.scale.lg,
+    marginTop: spacing.scale.md,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing.scale.md,
+  },
+  sectionTitle: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: typography.scale.h3.sizePx,
+    fontWeight: "700",
+    color: colors.text.primary.light,
+  },
+  viewAllText: {
+    fontFamily: typography.fontFamily.sans,
+    fontSize: typography.scale.body_s.sizePx,
+    color: colors.brand.primary.light,
+    fontWeight: "600",
+  },
+});

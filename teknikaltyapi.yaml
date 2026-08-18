@@ -1,0 +1,352 @@
+# =============================================================================
+# PROJECT: KiraAI - P2 Growth Phase | TECHNICAL ARCHITECTURE SPEC v1.0
+# DOMAIN: Legal-Tech RAG Application with OCR & Multi-Tenant SaaS
+# COMPLIANCE: KVKK (TR), GDPR (EU), OpenAI API Data Privacy Policy
+# TARGET: Senior AI Code Gen / DevOps / ML Ops Pipeline
+# =============================================================================
+
+meta:
+  version: "1.0.0"
+  architecture_style: "Modular Monolith → Microservices Ready"
+  primary_language: "Python 3.12+ (Backend/AI), TypeScript (Mobile/Web)"
+  ai_paradigm: "RAG-first with Deterministic Guardrails"
+  deployment_target: "AWS Turkey Region (eu-central-1 fallback)"
+  sla_target: "99.9% uptime, p95 latency < 2s for analysis"
+
+# -----------------------------------------------------------------------------
+# 1. SYSTEM ARCHITECTURE & DATA FLOW
+# -----------------------------------------------------------------------------
+architecture:
+  pattern: "Clean Architecture + Event-Driven Async Processing"
+  
+  core_services:
+    api_gateway:
+      tech: "FastAPI + Uvicorn"
+      responsibility: "Auth, Rate Limiting, Request Validation, CORS"
+      middleware: ["JWTAuth", "RateLimiter", "RequestIDTracing", "CORSMiddleware"]
+    
+    ocr_service:
+      tech: "Surya OCR (Self-hosted) + AWS Textract (Fallback)"
+      responsibility: "PDF/Image → Structured Text Extraction"
+      async_queue: "Celery + Redis"
+      output_format: "Markdown with bounding boxes"
+      confidence_threshold: 0.85 # Altında human-in-the-loop veya fallback
+    
+    rag_engine:
+      tech: "LangChain + LlamaIndex Hybrid"
+      responsibility: "Legal Clause Analysis, Risk Scoring, Citation Grounding"
+      vector_db: "Qdrant Cloud (Turkey/EU Region)"
+      embedding_model: "BAAI/bge-m3-multilingual (Self-hosted via TEI)"
+      reranker: "BAAI/bge-reranker-v2-m3"
+      llm_primary: "GPT-4o-mini (Structured Output Mode)"
+      llm_fallback: "Qwen2.5-72B-Instruct-AWQ (Self-hosted vLLM)"
+      guardrails: "NeMo Guardrails / Guardrails AI"
+    
+    user_service:
+      tech: "FastAPI + SQLAlchemy 2.0 + Alembic"
+      db: "PostgreSQL 16 (RDS Aurora Compatible)"
+      auth: "Supabase Auth / Keycloak (Self-hosted option)"
+      cache: "Redis Cluster (Session + Rate Limit)"
+    
+    notification_service:
+      tech: "Celery Worker + Firebase Cloud Messaging"
+      channels: ["push", "email", "sms"]
+      templates: "Jinja2 + MJML for emails"
+
+  data_flow_analysis:
+    step_1_upload:
+      endpoint: "POST /api/v1/contracts/upload"
+      validation: "File type (pdf/jpg/png), Max size (10MB), Virus scan (ClamAV)"
+      storage: "S3 Compatible (MinIO self-hosted or AWS S3) - Server-Side Encryption AES-256"
+      response: "{ contract_id, status: 'processing' }"
+    
+    step_2_ocr_async:
+      trigger: "Celery task on upload complete event"
+      process: "Surya OCR → Text cleanup → Clause segmentation (Regex + NLP)"
+      output_store: "PostgreSQL JSONB column + Vector DB metadata"
+      error_handling: "Retry 3x exponential backoff → Fallback to Textract → Human review queue"
+    
+    step_3_rag_analysis:
+      trigger: "OCR completion event"
+      retrieval: "Hybrid Search (BM25 + Dense Vector) top_k=10 → Rerank top_k=3"
+      prompt_construction: "System Prompt + Retrieved Clauses + User Contract Text + TBK Reference"
+      structured_output: "Pydantic Model enforcement via LLM function calling"
+      guardrail_check: "Citation verification, PII redaction, tone check"
+      result_store: "PostgreSQL analysis_results table"
+    
+    step_4_notification:
+      trigger: "Analysis completion event"
+      action: "Push notification + In-app update"
+      pdf_generation: "WeasyPrint / ReportLab async task"
+
+# -----------------------------------------------------------------------------
+# 2. DATABASE SCHEMA (PostgreSQL 16)
+# -----------------------------------------------------------------------------
+database:
+  orm: "SQLAlchemy 2.0 Declarative Style"
+  migrations: "Alembic with zero-downtime migration strategy"
+  
+  tables:
+    users:
+      columns:
+        id: { type: "UUID", pk: true, default: "gen_random_uuid()" }
+        email: { type: "VARCHAR(255)", unique: true, nullable: false }
+        phone: { type: "VARCHAR(20)", encrypted: true } # KVKK requirement
+        subscription_tier: { type: "ENUM('free','pro','enterprise')", default: "free" }
+        created_at: { type: "TIMESTAMPTZ", default: "now()" }
+        updated_at: { type: "TIMESTAMPTZ", on_update: "now()" }
+        deleted_at: { type: "TIMESTAMPTZ", nullable: true } # Soft delete
+      indexes: ["idx_users_email", "idx_users_subscription"]
+    
+    contracts:
+      columns:
+        id: { type: "UUID", pk: true }
+        user_id: { type: "UUID", fk: "users.id", nullable: false }
+        s3_key: { type: "VARCHAR(500)", nullable: false }
+        original_filename: { type: "VARCHAR(255)" }
+        mime_type: { type: "VARCHAR(50)" }
+        file_size_bytes: { type: "BIGINT" }
+        ocr_status: { type: "ENUM('pending','processing','completed','failed')", default: "pending" }
+        ocr_confidence: { type: "DECIMAL(3,2)" }
+        extracted_text: { type: "TEXT", nullable: true } # Encrypted at rest
+        clauses_jsonb: { type: "JSONB", nullable: true } # Segmented clauses
+        created_at: { type: "TIMESTAMPTZ", default: "now()" }
+      indexes: 
+        - "idx_contracts_user_id"
+        - "idx_contracts_ocr_status"
+        - "GIN idx_contracts_clauses ON clauses_jsonb"
+      rls_policy: "ENABLE ROW LEVEL SECURITY; CREATE POLICY user_isolation ON contracts USING (user_id = current_user_id());"
+    
+    analyses:
+      columns:
+        id: { type: "UUID", pk: true }
+        contract_id: { type: "UUID", fk: "contracts.id", nullable: false }
+        risk_score: { type: "SMALLINT", check: "risk_score BETWEEN 0 AND 100" }
+        risk_level: { type: "ENUM('safe','warning','critical')" }
+        clauses_analysis: { type: "JSONB", nullable: false } # Array of clause results
+        llm_model_used: { type: "VARCHAR(50)" }
+        tokens_used: { type: "INTEGER" }
+        latency_ms: { type: "INTEGER" }
+        guardrail_passed: { type: "BOOLEAN", default: true }
+        created_at: { type: "TIMESTAMPTZ", default: "now()" }
+      indexes: ["idx_analyses_contract_id", "idx_analyses_risk_level", "GIN idx_analyses_clauses"]
+    
+    legal_references:
+      description: "TBK, Yargıtay kararları, Tüketici Hakem Kurulu kararları"
+      columns:
+        id: { type: "UUID", pk: true }
+        source_type: { type: "ENUM('tbk','yargitay','hakem','doktrin')" }
+        article_number: { type: "VARCHAR(20)" }
+        title: { type: "VARCHAR(500)" }
+        content: { type: "TEXT" }
+        effective_date: { type: "DATE" }
+        repealed: { type: "BOOLEAN", default: false }
+        embedding_id: { type: "VARCHAR(100)" } # Qdrant point ID reference
+        updated_at: { type: "TIMESTAMPTZ", default: "now()" }
+      indexes: ["idx_legal_source_article", "idx_legal_effective_date"]
+    
+    audit_logs: # KVKK Compliance Requirement
+      columns:
+        id: { type: "BIGSERIAL", pk: true }
+        user_id: { type: "UUID", nullable: true }
+        action: { type: "VARCHAR(100)" } # upload, analyze, download, delete
+        resource_type: { type: "VARCHAR(50)" }
+        resource_id: { type: "UUID" }
+        ip_address: { type: "INET" }
+        user_agent: { type: "TEXT" }
+        metadata: { type: "JSONB" }
+        timestamp: { type: "TIMESTAMPTZ", default: "now()" }
+      retention: "1 year, then archive to cold storage"
+      partitioning: "RANGE BY timestamp (monthly)"
+
+# -----------------------------------------------------------------------------
+# 3. RAG PIPELINE DETAILED SPECIFICATION
+# -----------------------------------------------------------------------------
+rag_pipeline:
+  ingestion:
+    chunking_strategy: "RecursiveCharacterTextSplitter with Legal-Aware Boundaries"
+    chunk_size: 512
+    chunk_overlap: 64
+    separators: ["\n\nMadde ", "\n\nMADDE ", "\n\n§", "\n\n"]
+    metadata_extraction:
+      fields: ["clause_number", "clause_title", "contract_section", "parties_mentioned"]
+      method: "LLM-based extraction with Pydantic validation"
+    
+  retrieval:
+    hybrid_search:
+      dense_weight: 0.7
+      sparse_weight: 0.3 # BM25 for exact legal term matching
+      top_k_initial: 20
+    reranking:
+      model: "BAAI/bge-reranker-v2-m3"
+      top_k_final: 5
+      cross_encoder_batch_size: 16
+    citation_grounding:
+      requirement: "Every risk assessment MUST cite specific legal reference ID"
+      verification: "Post-generation check: cited IDs exist in legal_references table"
+      failure_action: "Regenerate with stricter prompt OR flag as 'low confidence'"
+    
+  generation:
+    system_prompt_template: |
+      Sen Türk Borçlar Kanunu ve kira hukuku uzmanı bir AI asistansın.
+      GÖREV: Verilen kira sözleşmesi maddesini analiz et, risk seviyesini belirle.
+      KURALLAR:
+      1. SADECE verilen legal_references içindeki kaynaklara atıf yap.
+      2. Atıf formatı: [Kaynak: {source_type} {article_number}]
+      3. Eğer kaynak bulamazsan "Yeterli yasal dayanak bulunamadı" yaz.
+      4. ASLA varsayımda bulunma, halüsinasyon görme.
+      5. Çıktıyı MUTLAKA verilen JSON şemasına uygun ver.
+      6. Kullanıcıya hukuki tavsiye VERME, sadece bilgilendirme yap.
+    
+    structured_output_schema: |
+      class ClauseAnalysis(BaseModel):
+          clause_id: str
+          risk_level: Literal["safe", "warning", "critical"]
+          risk_score: int = Field(ge=0, le=100)
+          plain_language_explanation: str
+          legal_references: List[str] # IDs from legal_references table
+          suggested_revision: Optional[str]
+          confidence: float = Field(ge=0, le=1)
+          citations_verified: bool
+    
+    guardrails:
+      pii_redaction: "Presidio Analyzer + Anonymizer before LLM call"
+      tone_check: "Reject if output contains advisory language ('should', 'must do')"
+      citation_verification: "Cross-reference all cited IDs against DB"
+      max_length_enforcement: "Truncate or regenerate if exceeds token limit"
+
+# -----------------------------------------------------------------------------
+# 4. SECURITY & COMPLIANCE (NON-NEGOTIABLE)
+# -----------------------------------------------------------------------------
+security:
+  encryption:
+    at_rest: "AES-256-GCM for all PII and contract text"
+    in_transit: "TLS 1.3 only, HSTS enabled"
+    key_management: "AWS KMS / HashiCorp Vault"
+    field_level_encryption: "Phone numbers, TC Kimlik (if stored) encrypted with app-level key"
+  
+  authentication:
+    method: "JWT RS256 with short-lived access tokens (15min) + refresh tokens (7d)"
+    mfa: "TOTP optional for PRO users"
+    session_management: "Redis-backed, revocable, device fingerprinting"
+  
+  authorization:
+    model: "Attribute-Based Access Control (ABAC)"
+    implementation: "Casbin / OPA Rego policies"
+    rls: "PostgreSQL Row Level Security enforced on ALL queries"
+  
+  kvkk_compliance:
+    data_minimization: "Only store what's necessary for analysis"
+    right_to_deletion: "Automated cascade delete within 30 days of request"
+    consent_management: "Granular consent records with timestamp + IP"
+    dpo_contact: "Embedded in app + API endpoint /api/v1/privacy/dpo"
+    breach_notification: "Automated alert pipeline to KVKK within 72h"
+    data_residency: "ALL data stored in Turkey region (AWS eu-central-1 or local provider)"
+  
+  ai_safety:
+    input_validation: "Prompt injection detection via Rebuff / Lakera Guard"
+    output_filtering: "PII leak detection, harmful content filter"
+    model_versioning: "Pin exact model versions, no auto-updates"
+    audit_trail: "Log ALL LLM inputs/outputs for 90 days (encrypted)"
+    human_in_the_loop: "Low confidence (<0.7) analyses flagged for manual review"
+
+# -----------------------------------------------------------------------------
+# 5. INFRASTRUCTURE & DEVOPS
+# -----------------------------------------------------------------------------
+infrastructure:
+  cloud_provider: "AWS (Primary) + Hetzner Turkey (Cost-optimized GPU)"
+  iac: "Terraform + Terragrunt"
+  containerization: "Docker + Podman (rootless)"
+  orchestration: "Kubernetes (EKS) or Nomad (simpler alternative)"
+  
+  environments:
+    dev: "Local Docker Compose + SQLite + Ollama"
+    staging: "AWS EKS Small + RDS t3.medium + Qdrant Free Tier"
+    prod: "AWS EKS Medium + RDS r6g.large + Qdrant Dedicated + vLLM GPU Node"
+  
+  ci_cd:
+    platform: "GitHub Actions"
+    pipeline_stages:
+      - lint_and_type_check: "ruff + mypy + eslint"
+      - test: "pytest --cov + vitest + E2E Playwright"
+      - security_scan: "trivy + bandit + semgrep + npm audit"
+      - build_and_push: "ECR with immutable tags"
+      - deploy_staging: "Auto on merge to main"
+      - deploy_prod: "Manual approval + Blue/Green deployment"
+      - post_deploy_smoke_test: "Synthetic monitoring checks"
+  
+  observability:
+    metrics: "Prometheus + Grafana (Custom dashboards for RAG latency, OCR success rate)"
+    logs: "Loki + Promtail (Structured JSON logging)"
+    traces: "OpenTelemetry + Tempo (End-to-end tracing from mobile → API → RAG → DB)"
+    error_tracking: "Sentry with source maps + performance monitoring"
+    ai_specific_monitoring:
+      - "Token usage per user/tier"
+      - "Guardrail rejection rate"
+      - "Citation verification failure rate"
+      - "OCR confidence distribution"
+      - "p95 RAG retrieval latency"
+
+# -----------------------------------------------------------------------------
+# 6. PERFORMANCE TARGETS & OPTIMIZATION
+# -----------------------------------------------------------------------------
+performance:
+  api_latency:
+    upload: "p95 < 500ms (metadata only, async processing)"
+    analysis_status: "p95 < 100ms"
+    get_results: "p95 < 300ms (cached)"
+    search_legal_refs: "p95 < 200ms"
+  
+  rag_optimization:
+    embedding_cache: "Redis cache for identical clause texts"
+    semantic_cache: "GPTCache for similar queries (threshold 0.95)"
+    batch_processing: "Batch embeddings during off-peak hours"
+    connection_pooling: "PgBouncer + Redis Cluster"
+    cdn: "CloudFront for static assets + PDF reports"
+  
+  mobile_optimization:
+    offline_first: "SQLite local DB + WatermelonDB sync"
+    image_compression: "Client-side WebP conversion before upload"
+    lazy_loading: "Virtualized lists for analysis results"
+    background_sync: "WorkManager (Android) + BGTaskScheduler (iOS)"
+
+# -----------------------------------------------------------------------------
+# 7. TESTING STRATEGY
+# -----------------------------------------------------------------------------
+testing:
+  unit_tests:
+    coverage_target: "90% for core business logic"
+    focus: "Clause segmentation, risk scoring logic, guardrail rules"
+    framework: "pytest + factory_boy"
+  
+  integration_tests:
+    scope: "API endpoints + DB + Redis (TestContainers)"
+    focus: "Auth flows, upload→OCR→Analysis pipeline, PDF generation"
+    framework: "pytest + httpx + testcontainers-python"
+  
+  rag_evaluation:
+    dataset: "Curated 200+ real contracts with expert-labeled ground truth"
+    metrics:
+      - "Citation Precision/Recall"
+      - "Risk Level Accuracy (F1-score)"
+      - "Hallucination Rate (via RAGAS / Aries)"
+      - "Guardrail Pass Rate"
+    automation: "Run on every model/prompt change in CI"
+    threshold: "Block deploy if F1 < 0.85 or hallucination > 5%"
+  
+  e2e_tests:
+    framework: "Playwright (Web) + Detox/Maestro (Mobile)"
+    critical_paths: ["Signup → Upload → View Results → Download PDF → Delete Account"]
+    visual_regression: "Percy / Chromatic for UI changes"
+  
+  load_testing:
+    tool: "Locust / k6"
+    scenarios:
+      - "100 concurrent uploads"
+      - "50 concurrent RAG queries"
+      - "Mixed workload sustained 15min"
+    acceptance: "p95 latency within SLA, error rate < 0.1%"
+
+# =============================================================================
+# END OF TECHNICAL ARCHITECTURE SPEC v1.0
+# =============================================================================

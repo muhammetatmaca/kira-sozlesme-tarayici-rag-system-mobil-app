@@ -1,0 +1,49 @@
+# Source: teknikaltyapi.yaml → infrastructure.observability.ai_specific_monitoring
+
+groups:
+  - name: kiraai_ai_alerts
+    rules:
+      # 1. p95 RAG retrieval latency alert
+      - alert: HighRAGRetrievalLatency
+        expr: histogram_quantile(0.95, sum(rate(rag_retrieval_latency_seconds_bucket[5m])) by (le)) > 2.0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "p95 RAG retrieval latency exceeds 2s SLA target"
+
+      # 2. OCR confidence distribution / degradation alert
+      - alert: LowOCRConfidenceRate
+        expr: rate(ocr_confidence_below_threshold_total[5m]) / rate(ocr_requests_total[5m]) > 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Over 15% of OCR requests fall below 0.85 confidence threshold"
+
+      # 3. Guardrail rejection rate alert
+      - alert: HighGuardrailRejectionRate
+        expr: rate(guardrail_rejections_total[5m]) / rate(guardrail_checks_total[5m]) > 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI Guardrail rejection rate exceeds 10%"
+
+      # 4. Citation verification failure rate alert
+      - alert: HighCitationVerificationFailureRate
+        expr: rate(citation_verification_failures_total[5m]) / rate(analyses_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Citation grounding verification failure rate exceeds 5%"
+
+      # 5. Token usage per tier anomaly
+      - alert: HighTokenUsageSpike
+        expr: sum(rate(llm_tokens_consumed_total[5m])) > 100000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Spike in LLM token consumption detected"

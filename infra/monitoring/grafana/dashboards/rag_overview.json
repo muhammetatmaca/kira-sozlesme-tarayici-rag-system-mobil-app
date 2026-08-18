@@ -1,0 +1,67 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 1,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "title": "p95 RAG Analysis Latency",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{handler=\"/api/v1/analyses/{id}\"}[5m])) by (le))",
+          "legendFormat": "p95 Latency"
+        }
+      ]
+    },
+    {
+      "title": "OCR Confidence Distribution & Success Rate",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "avg(ocr_confidence_score)",
+          "legendFormat": "Average OCR Confidence"
+        }
+      ]
+    },
+    {
+      "title": "Guardrail Rejection Rate & Citation Failures",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "rate(guardrail_rejections_total[5m])",
+          "legendFormat": "Guardrail Rejections"
+        },
+        {
+          "expr": "rate(citation_verification_failures_total[5m])",
+          "legendFormat": "Citation Failures"
+        }
+      ]
+    },
+    {
+      "title": "Token Usage per User / Tier",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(llm_tokens_consumed_total[5m])) by (tier)",
+          "legendFormat": "Tier: {{tier}}"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["kiraai", "rag", "ocr", "ai-monitoring"],
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {},
+  "timezone": "utc",
+  "title": "KiraAI - AI Specific Monitoring & RAG Latency",
+  "version": 1
+}

@@ -1,0 +1,39 @@
+# Source: frontend.yaml → tokens.spacing, meta
+# Source: teknikaltyapi.yaml → meta, infrastructure.ci_cd
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Python indentation (PEP 8 standard)
+# Ref: teknikaltyapi.yaml → meta.primary_language ("Python 3.12+")
+[*.py]
+indent_style = space
+indent_size = 4
+
+# TypeScript / JavaScript / JSX / TSX indentation
+# Ref: frontend.yaml → tokens.spacing.unit (4pt base, standard 2 spaces for web/mobile TS)
+[*.{ts,tsx,js,jsx}]
+indent_style = space
+indent_size = 2
+
+# JSON / YAML indentation
+# Ref: frontend.yaml, teknikaltyapi.yaml (YAML 2-space indentation standard)
+[*.{json,yaml,yml}]
+indent_style = space
+indent_size = 2
+
+# TOML / INI indentation
+[*.{toml,ini}]
+indent_style = space
+indent_size = 2
+
+# Markdown
+[*.md]
+trim_trailing_whitespace = false
+indent_style = space
+indent_size = 2

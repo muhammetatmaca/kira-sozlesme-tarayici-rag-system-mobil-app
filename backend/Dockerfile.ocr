@@ -1,0 +1,24 @@
+# Source: teknikaltyapi.yaml → architecture.core_services.ocr_service.tech ("Surya OCR (Self-hosted)")
+
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    curl \
+    poppler-utils \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --upgrade pip && \
+    pip install fastapi uvicorn pydantic surya-ocr pillow pdf2image pypdf python-multipart
+
+EXPOSE 8001
+
+CMD ["uvicorn", "ocr_app:app", "--host", "0.0.0.0", "--port", "8001"]

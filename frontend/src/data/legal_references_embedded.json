@@ -1,0 +1,110 @@
+[
+  {
+    "id": "tbk-344",
+    "source_type": "tbk",
+    "article_number": "344",
+    "title": "Kira Bedelinin Belirlenmesi ve TÜFE Artış Tavanı",
+    "content": "Tarafların yenilenen kira dönemlerinde uygulanacak kira bedeline ilişkin anlaşmaları, bir önceki kira yılında tüketici fiyat endeksindeki oniki aylık ortalamalara göre değişim oranını geçmemek koşuluyla geçerlidir. Bu kuralı aşan veya ev sahibinin keyfi artış yapmasına imkan tanıyan şartlar geçersizdir.",
+    "keywords": ["artış", "zam", "tüfe", "üfe", "enflasyon", "keyfi", "oran", "yıllık artış", "takdirine", "herhangi bir oranda"],
+    "vector": [0.95, 0.20, 0.85, 0.15, 0.30, 0.70, 0.80, 0.40]
+  },
+  {
+    "id": "tbk-346",
+    "source_type": "tbk",
+    "article_number": "346",
+    "title": "Kiracı Aleyhine Değişiklik Yasağı (Cezai Şart ve Muacceliyet)",
+    "content": "Kiracıya, kira bedeli ve yan giderler dışında başka bir ödeme yükümlülüğü getirilemez. Özellikle, kira bedelinin zamanında ödenmemesi hâlinde ceza koşulu (cezai şart) ödeneceğine veya sonraki kira bedellerinin muaccel olacağına ilişkin anlaşmalar kesin hükümsüzdür.",
+    "keywords": ["cezai şart", "ceza koşulu", "muaccel", "muacceliyet", "tüm kiralar", "kalan aylar", "gecikme faizi", "günlük faiz", "500.000"],
+    "vector": [0.90, 0.40, 0.85, 0.30, 0.10, 0.80, 0.90, 0.25]
+  },
+  {
+    "id": "tbk-342",
+    "source_type": "tbk",
+    "article_number": "342",
+    "title": "Güvence Verme Sınırı (Depozito) ve Banka Vadeli Hesap Kuralı",
+    "content": "Konut ve çatılı işyeri kiralarında sözleşmeyle kiracıya güvence (depozito) verme borcu getirilmişse, bu miktar en çok üç aylık kira bedelini aşamaz. Güvence olarak para verilmesi kararlaştırılmışsa, kiracı parayı kiraya verenin tek taraflı çekemeyeceği vadeli bir tasarruf hesabına yatırır. Şahsi kanaate göre iade şartları geçersizdir.",
+    "keywords": ["depozito", "güvence", "teminat", "100.000", "iade", "hasar", "şahsi kanaati", "3 ay", "üç ay", "banka"],
+    "vector": [0.75, 0.85, 0.30, 0.20, 0.70, 0.40, 0.50, 0.65]
+  },
+  {
+    "id": "tbk-352",
+    "source_type": "tbk",
+    "article_number": "352",
+    "title": "Tahliye Taahhütnamesi Şartları",
+    "content": "Kiracı kiralananın teslim edilmesinden sonra, kiraya verene karşı kiralananı belli bir tarihte boşaltmayı yazılı olarak üstlendiği hâlde boşaltmamışsa dava açılabilir. Kira sözleşmesiyle aynı gün veya baskı altında verilen tahliye taahhütleri geçersizdir.",
+    "keywords": ["tahliye", "taahhüt", "tahliyesi", "boşalt", "boşaltma", "mecur", "tahliye davası", "çıkma"],
+    "vector": [0.85, 0.10, 0.45, 0.80, 0.20, 0.90, 0.65, 0.35]
+  },
+  {
+    "id": "tbk-325",
+    "source_type": "tbk",
+    "article_number": "325",
+    "title": "Kiralananın Erken Geri Verilmesi (Erken Tahliye) ve Makul Süre",
+    "content": "Kiracı, sözleşme süresine uymaksızın kiralananı geri verdiği takdirde, kira borcu kiralananın benzer koşullarla yeniden kiraya verilebileceği makul bir süre (2-3 ay) için devam eder. Kiracının en az 2 yıl çıkamayacağına veya kalan tüm ayları peşin ödeyeceğine dair şartlar geçersizdir.",
+    "keywords": ["erken çıkış", "erken tahliye", "çıkamaz", "fesih hakkı", "2 yıl", "kalan tüm", "peşin öder", "makul süre"],
+    "vector": [0.60, 0.40, 0.65, 0.85, 0.45, 0.40, 0.65, 0.70]
+  },
+  {
+    "id": "tbk-301-317",
+    "source_type": "tbk",
+    "article_number": "301 & 317",
+    "title": "Kiralananın Bakım, Esaslı Onarım ve Olağan Masraf Ayrımı",
+    "content": "Kiraya veren, kiralananı sözleşme süresince kullanıma elverişli durumda bulundurmakla yükümlüdür. Dış cephe, çatı, asansör, kombi ve ana tesisat gibi yapısal esaslı arızalar ev sahibine aittir; kiracı yalnızca olağan kullanım için gereken temizlik ve basit bakım giderlerini karşılar.",
+    "keywords": ["dış cephe", "çatı", "asansör", "ortak alan", "bakım", "onarım", "tadilat", "masraflar", "sigorta", "vergi", "demirbaş"],
+    "vector": [0.50, 0.65, 0.30, 0.75, 0.85, 0.40, 0.35, 0.60]
+  },
+  {
+    "id": "tbk-322",
+    "source_type": "tbk",
+    "article_number": "322",
+    "title": "Alt Kira ve Kullanım Hakkının Devri",
+    "content": "Konut ve çatılı işyeri kiralarında, kiracı, kiraya verenin yazılı rızası olmadıkça kiralananı başkasına kiralayamaz. Kiraya verenin rızası aranmaksızın sınırsız alt kira veya kullanım devri sözleşmeye bağlanabilir.",
+    "keywords": ["alt kira", "devir", "üçüncü şahıs", "devredebilir", "kullanım amacı", "depo", "işyeri"],
+    "vector": [0.35, 0.50, 0.80, 0.40, 0.25, 0.65, 0.50, 0.30]
+  },
+  {
+    "id": "tbk-120",
+    "source_type": "tbk",
+    "article_number": "120",
+    "title": "Temerrüt Faizi ve Fahiş Faiz Yasağı",
+    "content": "Sözleşmeyle kararlaştırılacak yıllık temerrüt faizi oranı, yasal faiz oranının yüzde yüz fazlasını aşamaz. Günlük %5 gibi yıllık %1800'ü aşan fahiş ve sömürücü faiz şartları kesin hükümsüzdür.",
+    "keywords": ["faiz", "gecikme", "günlük %5", "temerrüt", "gecikme halinde"],
+    "vector": [0.80, 0.30, 0.70, 0.35, 0.15, 0.75, 0.85, 0.30]
+  },
+  {
+    "id": "tbk-27",
+    "source_type": "tbk",
+    "article_number": "27",
+    "title": "Kanunun Emredici Hükümlerine Aykırılık ve Kesin Hükümsüzlük",
+    "content": "Kanunun emredici hükümlerine, ahlaka, kamu düzenine, kişilik haklarına aykırı veya konusu imkânsız olan sözleşmeler kesin olarak hükümsüzdür. 'Borçlar Kanunu uygulanmaz' veya 'Kiracı haklarından feragat eder' şeklindeki kayıtlar baştan itibaren yok hükmündedir.",
+    "keywords": ["borçlar kanunu uygulanmaz", "hükümleri uygulanmaz", "geçersiz sayılırsa", "kesin hükümsüz", "kamu düzeni"],
+    "vector": [0.90, 0.10, 0.90, 0.20, 0.10, 0.85, 0.90, 0.20]
+  },
+  {
+    "id": "anayasa-36-hmk",
+    "source_type": "anayasa & hmk",
+    "article_number": "36 & 17",
+    "title": "Hak Arama Hürriyeti ve Dava Hakkından Feragat Yasağı",
+    "content": "Herkes meşru vasıta ve yollardan faydalanmak suretiyle yargı mercileri önünde davacı veya davalı olarak iddia ve savunma hakkına sahiptir. Bireysel kiracının dava açma hakkından peşinen feragat etmesine veya uyuşmazlığın tek taraflı ev sahibinin beyanına göre çözüleceğine dair şartlar yok hükmündedir.",
+    "keywords": ["dava açma hakkından feragat", "feragat eder", "kiraya verenin beyanlarına", "uyuşmazlık çözümü", "mahkeme"],
+    "vector": [0.85, 0.20, 0.80, 0.30, 0.20, 0.80, 0.85, 0.25]
+  },
+  {
+    "id": "vuk-teblig-268",
+    "source_type": "vuk",
+    "article_number": "268",
+    "title": "Kira Ödemelerinin Banka Yoluyla Tevsiki Zorunluluğu",
+    "content": "Gelir İdaresi Başkanlığı ve Vergi Usul Kanunu Genel Tebliği uyarınca konut ve işyeri kiralarında kira ödemelerinin banka veya PTT aracı kılınarak yapılması ve dekontlanması zorunludur. Elden nakit ödeme ve dekont istememe şartı vergi mevzuatına aykırıdır.",
+    "keywords": ["nakit", "elden", "elden ödeyecektir", "makbuz", "dekont", "banka dekontu"],
+    "vector": [0.70, 0.75, 0.40, 0.30, 0.60, 0.50, 0.55, 0.60]
+  },
+  {
+    "id": "tbk-313",
+    "source_type": "tbk",
+    "article_number": "313",
+    "title": "Kiracının Kira Bedelini Ödeme Borcu",
+    "content": "Kiracı, kira bedelini sözleşmede kararlaştırılan tarihte ve şekilde ödemekle yükümlüdür.",
+    "keywords": ["aylık kira bedeli", "ödeme", "25.000", "her ayın"],
+    "vector": [0.30, 0.70, 0.30, 0.55, 0.40, 0.30, 0.65, 0.50]
+  }
+]
