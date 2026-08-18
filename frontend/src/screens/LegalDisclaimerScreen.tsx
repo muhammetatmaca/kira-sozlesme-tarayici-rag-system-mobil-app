@@ -55,19 +55,19 @@ export const LegalDisclaimerScreen: React.FC<LegalDisclaimerScreenProps> = ({ on
           </View>
 
           <Text style={styles.disclaimerParagraph}>
-            <strong>1. Resmi Avukatlık Hizmeti Değildir:</strong> Bu uygulama, 1136 sayılı Avukatlık Kanunu kapsamında resmi bir avukatlık, hukuki danışmanlık veya dava takip hizmeti <Text style={styles.boldText}>SUNMAMAKTADIR</Text>.
+            <Text style={styles.boldText}>1. Resmi Avukatlık Hizmeti Değildir:</Text> Bu uygulama, 1136 sayılı Avukatlık Kanunu kapsamında resmi bir avukatlık, hukuki danışmanlık veya dava takip hizmeti <Text style={styles.boldText}>SUNMAMAKTADIR</Text>.
           </Text>
 
           <Text style={styles.disclaimerParagraph}>
-            <strong>2. Ön Bilgilendirme Amaçlıdır:</strong> Kira Sözleşme Mevzuat platformu tarafından üretilen tüm risk analizleri, puanlamalar, açıklamalar ve sözleşme revizyon önerileri; 6098 sayılı Türk Borçlar Kanunu ve ilgili mevzuat uyarınca yapay zeka algoritması tarafından üretilen <Text style={styles.boldText}>tamamen ön bilgilendirme ve rehberlik niteliğindedir</Text>.
+            <Text style={styles.boldText}>2. Ön Bilgilendirme Amaçlıdır:</Text> Kira Sözleşme Mevzuat platformu tarafından üretilen tüm risk analizleri, puanlamalar, açıklamalar ve sözleşme revizyon önerileri; 6098 sayılı Türk Borçlar Kanunu ve ilgili mevzuat uyarınca yapay zeka algoritması tarafından üretilen <Text style={styles.boldText}>tamamen ön bilgilendirme ve rehberlik niteliğindedir</Text>.
           </Text>
 
           <Text style={styles.disclaimerParagraph}>
-            <strong>3. Sorumluluk Sınırı:</strong> Uygulama üzerinden elde edilen bilgilere dayanılarak taraflar arasında imzalanan sözleşmelerden, alınan kararlardan, feragatlerden veya doğabilecek maddi/manevi zararlardan uygulama geliştiricileri ve platform hukuki veya cezai olarak <Text style={styles.boldText}>sorumlu tutulamaz</Text>.
+            <Text style={styles.boldText}>3. Sorumluluk Sınırı:</Text> Uygulama üzerinden elde edilen bilgilere dayanılarak taraflar arasında imzalanan sözleşmelerden, alınan kararlardan, feragatlerden veya doğabilecek maddi/manevi zararlardan uygulama geliştiricileri ve platform hukuki veya cezai olarak <Text style={styles.boldText}>sorumlu tutulamaz</Text>.
           </Text>
 
           <Text style={styles.disclaimerParagraph}>
-            <strong>4. Uzman Tavsiyesi:</strong> Resmi mahkeme süreçlerinde, ihtarname çekme işlemlerinde veya tahliye davalarında yetkili bir avukattan profesyonel hukuki destek almanız önemle tavsiye olunur.
+            <Text style={styles.boldText}>4. Uzman Tavsiyesi:</Text> Resmi mahkeme süreçlerinde, ihtarname çekme işlemlerinde veya tahliye davalarında yetkili bir avukattan profesyonel hukuki destek almanız önemle tavsiye olunur.
           </Text>
         </View>
 

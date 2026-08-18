@@ -52,6 +52,7 @@ export const colors = {
     l3_overlay: { light: "rgba(255,255,255,0.92)", dark: "rgba(30,30,30,0.92)" },
     l4_modal: { light: "#FFFFFF", dark: "#262626" },
     inset: { light: "#F0F0F0", dark: "#0F0F0F" },
+    disabled: { light: "#CBD5E1", dark: "#334155" },
   },
 
   // Brand & Accent - Trust-evoking blue with warmth

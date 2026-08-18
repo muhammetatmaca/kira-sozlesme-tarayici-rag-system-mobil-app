@@ -17,15 +17,18 @@ import {
   FileText,
   HelpCircle,
   Lightbulb,
+  Moon,
   Scale,
   ShieldAlert,
   Sparkles,
+  Sun,
   UploadCloud,
 } from "lucide-react-native";
 import { BottomSheet } from "../components/BottomSheet";
 import { Button } from "../components/Button";
 import { ContractClauseCard } from "../components/ContractClauseCard";
 import { ScoreRadial } from "../components/ScoreRadial";
+import { useTheme } from "../context/ThemeContext";
 import { ContractAnalysisData } from "../services/contractAnalysisService";
 import { LocalContractStorage } from "../services/contractStorage";
 import { colors } from "../tokens/colors";
@@ -44,6 +47,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigateToAnalysis,
   onNavigateToOnboarding,
 }) => {
+  const { isDark, toggleTheme } = useTheme();
   const [paywallVisible, setPaywallVisible] = useState(false);
   const [latestAnalysis, setLatestAnalysis] = useState<ContractAnalysisData | null>(null);
 
@@ -61,8 +65,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const contractName = latestAnalysis ? latestAnalysis.filename : "Kadıköy Daire Kira Sözleşmesi";
   const clauses = latestAnalysis ? latestAnalysis.clauses : [];
 
+  const themeMode = isDark ? "dark" : "light";
+
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, isDark && { backgroundColor: colors.surface.l0_base.dark }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         bounces={true}
@@ -71,19 +77,32 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* 1. Header Section */}
         <View style={styles.header}>
           <View style={styles.logoRow}>
-            <Scale size={24} color={colors.brand.primary.light} />
-            <Text style={styles.logoText}>KiraAI</Text>
+            <Scale size={24} color={colors.brand.primary[themeMode]} />
+            <Text style={[styles.logoText, isDark && { color: colors.brand.primary.dark }]}>KiraAI</Text>
           </View>
 
-          {/* Right Header Actions: ? Help & User Avatar */}
+          {/* Right Header Actions: Theme Toggle, ? Help & User Avatar */}
           <View style={styles.headerRightActions}>
             <TouchableOpacity
               activeOpacity={0.7}
-              style={styles.helpIconButton}
+              style={[styles.helpIconButton, isDark && { backgroundColor: "rgba(255,255,255,0.1)" }]}
+              onPress={toggleTheme}
+              accessibilityLabel="Karanlık/Aydınlık Tema Değiştir"
+            >
+              {isDark ? (
+                <Sun size={20} color="#FBBF24" />
+              ) : (
+                <Moon size={20} color={colors.brand.primary.light} />
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={[styles.helpIconButton, isDark && { backgroundColor: "rgba(255,255,255,0.1)" }]}
               onPress={onNavigateToOnboarding}
               accessibilityLabel="Uygulama Rehberi ve Onboarding"
             >
-              <HelpCircle size={22} color={colors.brand.primary.light} />
+              <HelpCircle size={22} color={colors.brand.primary[themeMode]} />
             </TouchableOpacity>
 
             <Pressable
@@ -92,8 +111,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               onPress={() => setPaywallVisible(true)}
               style={styles.avatarContainer}
             >
-              <View style={styles.avatarCircle}>
-                <Text style={styles.avatarInitials}>MK</Text>
+              <View style={[styles.avatarCircle, isDark && { backgroundColor: colors.surface.inset.dark }]}>
+                <Text style={[styles.avatarInitials, isDark && { color: colors.text.primary.dark }]}>MK</Text>
               </View>
               <View style={styles.proCrownBadge}>
                 <Crown size={8} color="#FFFFFF" />
