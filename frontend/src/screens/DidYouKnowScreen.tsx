@@ -1,4 +1,4 @@
-// Source: frontend.yaml → screens.DidYouKnowScreen (Biliyor muydunuz? & Kira Rehberi)
+// Source: frontend.yaml → screens.DidYouKnowScreen (Biliyor muydunuz? & Kapsamlı Kira Rehberi)
 
 import React, { useState } from "react";
 import {
@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { AlertCircle, CheckCircle2, HelpCircle, Lightbulb, Scale, ShieldAlert } from "lucide-react-native";
+import { CheckCircle2, Lightbulb, Scale, ShieldAlert } from "lucide-react-native";
 import { colors } from "../tokens/colors";
 import { radius } from "../tokens/radius";
 import { spacing } from "../tokens/spacing";
@@ -19,7 +19,7 @@ import { typography } from "../tokens/typography";
 
 export interface TipCardData {
   id: string;
-  category: "kiraci" | "evsahibi" | "depozito" | "emsal";
+  category: "kiraci" | "evsahibi" | "depozito" | "emsal" | "tahliye";
   categoryLabel: string;
   title: string;
   summary: string;
@@ -48,7 +48,7 @@ const TIPS_DATA: TipCardData[] = [
   },
   {
     id: "tip-3",
-    category: "emsal",
+    category: "tahliye",
     categoryLabel: "Tahliye Taahhütnamesi",
     title: "Sözleşmeyle Aynı Gün İmzalanan Tahliye Taahhüdü Geçersizdir",
     summary: "Evi kiralarken kira sözleşmesinin altına veya aynı gün tarihli ayrı bir kağıda imzalattırılan tahliye taahhütleri geçersizdir.",
@@ -90,6 +90,123 @@ const TIPS_DATA: TipCardData[] = [
     summary: "Sözleşmedeki 'Kiracı ev sahibi aleyhine dava açamaz, ev sahibinin beyanı esastır' maddesi Anayasa'ya aykırıdır ve baştan itibaren yok hükmündedir.",
     legalFact: "Anayasa Madde 36 uyarınca hak arama hürriyeti ve mahkemeye erişim hakkı temel insan hakkıdır, sözleşmeyle kaldırılamaz.",
     practicalAdvice: "Böyle maddeler imzalanmış olsa dahi mahkemede hiçbir geçerliliği yoktur, kiracı tüm yasal haklarını sonuna kadar kullanabilir.",
+  },
+  {
+    id: "tip-8",
+    category: "emsal",
+    categoryLabel: "5 Yıllık Kira Tespiti",
+    title: "5 Yıl Dolmadan Emsal Rayiç Bedel Davası Açılamaz",
+    summary: "Ev sahibi sözleşmenin 2. veya 3. yılında 'çevrede kiralar çok yükseldi' diyerek kira tespit davası açamaz.",
+    legalFact: "TBK Madde 344/3 uyarınca 5 yıldan uzun süreli veya 5 yıldan sonra yenilenen kira sözleşmelerinde hakim; TÜFE, kiralananın durumu ve emsal kira bedellerine göre yeni kira bedelini hakkaniyete uygun belirler.",
+    practicalAdvice: "Sözleşmeniz 5 yılı doldurmadıysa ev sahibi yalnızca yasal TÜFE tavanı oranında artış isteyebilir; emsal kira davası açamaz.",
+  },
+  {
+    id: "tip-9",
+    category: "tahliye",
+    categoryLabel: "10 Yıllık Tahliye Kuralı",
+    title: "10 Uzama Yılı Dolmadan Sebepsiz Tahliye Edilemezsiniz",
+    summary: "Ev sahibi 1 yıllık sözleşme bittiğinde 'süresi bitti, çık' diyemez. Sözleşme kanunen 1'er yıl otomatik uzar.",
+    legalFact: "TBK Madde 347 uyarınca konut kiralarında kiracı sözleşmeyi feshetmedikçe sözleşme aynı şartlarla 1 yıl uzar. Kiraya veren ancak 10 yıllık uzama süresi sonunda (toplam 11 yıl), uzama yılının bitiminden en az 3 ay önce bildirimde bulunarak sebepsiz tahliye isteyebilir.",
+    practicalAdvice: "1 yılı dolan kiracının sözleşmeyi yenileme zorunluluğu yoktur; aynı sözleşme kanun gücüyle otomatik olarak devam eder.",
+  },
+  {
+    id: "tip-10",
+    category: "kiraci",
+    categoryLabel: "Boya & Badana",
+    title: "Kiracı Çıkarken Boya Yaptırmak Zorunda mıdır?",
+    summary: "Kiralananın kullanımdan ötürü eskimesi kiracının suçu değildir; olağan yıpranma ev sahibine aittir.",
+    legalFact: "TBK Madde 334 gereğince kiracı, kiralananı ne durumda teslim almışsa o durumda geri vermekle yükümlüdür; ancak kullanımdan doğan olağan eskimelerden ve yıpranmalardan sorumlu tutulamaz.",
+    practicalAdvice: "Duvarlarda kırık, dökük veya anormal hasar yoksa, sadece güneş solması ve olağan yıpranma sebebiyle depozitodan boya parası kesilemez.",
+  },
+  {
+    id: "tip-11",
+    category: "tahliye",
+    categoryLabel: "İhtiyaç Tahliyesi",
+    title: "Kendim Oturacağım Diye Çıkarıp Başkasına Kiraya Verilemez",
+    summary: "Ev sahibi 'oğlum evlenecek' diyerek sizi çıkarır ve evi 3 yıl içinde başkasına kiraya verirse ağır tazminat öder.",
+    legalFact: "TBK Madde 355 uyarınca gereksinim sebebiyle tahliye ettirilen taşınmaz, haklı sebep olmaksızın 3 yıl geçmedikçe eski kiracıdan başkasına kiralanamaz. Aykırılık halinde son kira yılında ödenen 1 yıllık kira bedelinden az olmamak üzere tazminat ödenir.",
+    practicalAdvice: "İhtiyaç sebebiyle tahliye edildiyseniz evin durumunu takip edin; başkasına kiralandığını tespit ederseniz 1 yıllık kira tazminatı davası açabilirsiniz.",
+  },
+  {
+    id: "tip-12",
+    category: "evsahibi",
+    categoryLabel: "Kira Ödememe & İhtar",
+    title: "Kirayı Ödemeyen Kiracıya 30 Günlük İhtarname Şartı",
+    summary: "Kira günü geciktiğinde anında tahliye davası açılamaz; noterden 30 günlük ödeme süresi verilmelidir.",
+    legalFact: "TBK Madde 315 gereğince konut kiralarında kiracıya borcunu ödemesi için en az 30 gün süre verilir ve bu sürede ödemezse sözleşmenin feshedileceği bildirilir.",
+    practicalAdvice: "Kiracı 30 günlük süre dolmadan borcun tamamını öderse temerrüt sebebiyle tahliye davası açılamaz.",
+  },
+  {
+    id: "tip-13",
+    category: "tahliye",
+    categoryLabel: "İki Haklı İhtar",
+    title: "Bir Kira Yılında İki Haklı İhtar Alan Kiracı Tahliye Edilebilir",
+    summary: "Kirayı sürekli geciktiren ve aynı kira yılı içinde 2 kez noter ihtarı alan kiracının sözleşmesi feshedilebilir.",
+    legalFact: "TBK Madde 352/2 uyarınca kiracı, bir yıldan kısa süreli kira sözleşmelerinde kira süresi içinde; bir yıl ve daha uzun süreli sözleşmelerde ise bir kira yılı içinde iki haklı ihtara sebep olursa kira süresinin bitiminde tahliye davası açılabilir.",
+    practicalAdvice: "İhtarların iki farklı aya ait olması ve ihtardan sonra ödeme yapılmış olsa dahi ihtarın haklı gerekçeyle çekilmiş olması yeterlidir.",
+  },
+  {
+    id: "tip-14",
+    category: "evsahibi",
+    categoryLabel: "Ev Satılırsa Ne Olur?",
+    title: "Ev Satıldığında Yeni Ev Sahibinin Tahliye Süresi (1 Ay & 6 Ay Kuralı)",
+    summary: "Evi satın alan yeni malik kiracıya anında 'yarın çık' diyemez; kanuni sürelere uymak zorundadır.",
+    legalFact: "TBK Madde 351 gereğince yeni malik, taşınmazı edindiği tarihten itibaren 1 ay içinde durumu kiracıya yazılı (noterden) bildirmek koşuluyla, 6 ay sonra ihtiyaç sebebiyle tahliye davası açabilir.",
+    practicalAdvice: "Yeni ev sahibi 1 ay içinde noterden ihtar çekmezse, eski kira sözleşmesinin sonuna kadar beklemesi gerekir.",
+  },
+  {
+    id: "tip-15",
+    category: "emsal",
+    categoryLabel: "Evcil Hayvan",
+    title: "Evcil Hayvan Besleme Yasağı Ne Zaman Geçerlidir?",
+    summary: "Kira sözleşmesinde veya apartman yönetim planında açık yasak yoksa evcil hayvan tahliye sebebi olamaz.",
+    legalFact: "Yargıtay yerleşik içtihatlarına göre, kat mülkiyeti yönetim planında 'bağımsız bölümlerde kedi/köpek beslenemez' şeklinde açık hüküm varsa tahliye istenebilir; ancak yönetim planında yoksa hayvanın çevreye aşırı gürültü/zarar vermediği sürece tahliye edilemez.",
+    practicalAdvice: "Ev tutarken apartman yönetim planında evcil hayvan yasağı olup olmadığını önceden kontrol edin.",
+  },
+  {
+    id: "tip-16",
+    category: "kiraci",
+    categoryLabel: "Aidat & Demirbaş",
+    title: "Asansör ve Mantolama Giderlerini Kiracı mı Öder?",
+    summary: "Binanın ana yapısına değer katan demirbaş ve yenileme masrafları ev sahibine aittir.",
+    legalFact: "Kat Mülkiyeti Kanunu Madde 20 gereğince bina mantolaması, çatı tamiri, asansör motor değişimi gibi demirbaş giderleri mülk sahibine aittir. Kiracı yalnızca temizlik, kapıcı, elektrik gibi işletme giderlerini öder.",
+    practicalAdvice: "Site yönetimi sizden demirbaş için para isterse ödeyip makbuzu ev sahibine ileterek kiradan mahsup edebilirsiniz.",
+  },
+  {
+    id: "tip-17",
+    category: "evsahibi",
+    categoryLabel: "Alt Kira Yasağı",
+    title: "Kiracı Evi veya Bir Odayı Başkasına Kiralayabilir mi?",
+    summary: "Ev sahibinin yazılı onayı olmadan evin tamamı veya bir odası üçüncü kişilere (Airbnb vb.) kiralanamaz.",
+    legalFact: "TBK Madde 322 gereğince konut ve çatılı işyeri kiralarında kiracı, kiraya verenin yazılı rızası olmadıkça kiralananı başkasına kiralayamaz veya kullanım hakkını devredemez.",
+    practicalAdvice: "İzinsiz alt kiralama sözleşmeye aykırılık teşkil eder ve ev sahibine doğrudan tahliye hakkı verir.",
+  },
+  {
+    id: "tip-18",
+    category: "emsal",
+    categoryLabel: "Kefalet Süresi",
+    title: "Kira Sözleşmesindeki Kefilin Sorumluluğu Ne Zaman Biter?",
+    summary: "Sözleşme uzadıkça kefilin sorumluluğu sonsuza kadar devam etmez.",
+    legalFact: "TBK Madde 583 ve 584 uyarınca kefalet sözleşmesinde azami miktar ve kefalet süresi açıkça belirtilmemişse, kefalet uzayan kira yıllarında devam etmez; yalnızca ilk sözleşme yılı için geçerlidir.",
+    practicalAdvice: "Kefil olurken sözleşmeye 'Kefaletim yalnızca ilk 1 yıllık kira dönemi ve azami ... TL ile sınırlıdır' şerhi düşün.",
+  },
+  {
+    id: "tip-19",
+    category: "tahliye",
+    categoryLabel: "Anahtar Teslimi",
+    title: "Evi Boşaltırken Anahtar Noterden veya Tutanakla Teslim Edilmelidir",
+    summary: "Anahtarı kapıcıya veya emlakçıya bırakıp gitmek hukuken evi teslim etmiş sayılmaz.",
+    legalFact: "Yargıtay HGK kararlarına göre kiralananın tahliye edildiğinin ispatı anahtarın kiraya verene teslim edildiğinin yazılı tutanakla veya noter emanetiyle ispatına bağlıdır. Aksi halde kira borcu işlemeye devam eder.",
+    practicalAdvice: "Anahtarı teslim ederken mutlaka iki nüsha 'Anahtar Teslim ve Hasarsızlık Tutanağı' imzalatın.",
+  },
+  {
+    id: "tip-20",
+    category: "kiraci",
+    categoryLabel: "Dövizli Kiralar",
+    title: "Döviz Cinsinden Kira Sözleşmelerinde Zam Kuralı",
+    summary: "Dövizle kiralanan yerlerde 5 yıl boyunca kur artışı dışında kira artışı yapılamaz.",
+    legalFact: "TBK Madde 344/4 gereğince sözleşmede kira bedeli yabancı para olarak kararlaştırılmışsa, 5 yıl geçmedikçe kira bedelinde artış yapılamaz; 5 yıl sonunda emsal tespiti istenebilir.",
+    practicalAdvice: "Dövizli sözleşmelerde kur dalgalanmaları nedeniyle ayrıca TÜFE artışı talep edilemez.",
   }
 ];
 
@@ -97,8 +214,9 @@ export const DidYouKnowScreen: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState<string>("all");
 
   const filterCategories = [
-    { id: "all", label: "Tüm İpuçları" },
+    { id: "all", label: "Tümü (20 İpucu)" },
     { id: "kiraci", label: "Kiracı Hakları" },
+    { id: "tahliye", label: "Tahliye Kuralları" },
     { id: "depozito", label: "Depozito" },
     { id: "evsahibi", label: "Masraf & Onarım" },
     { id: "emsal", label: "Emsal Kararlar" },
@@ -118,7 +236,7 @@ export const DidYouKnowScreen: React.FC = () => {
           <Text style={styles.headerTitle}>Biliyor muydunuz? & Kira Rehberi</Text>
         </View>
         <Text style={styles.headerSubtitle}>
-          Kira sözleşmelerinde haklarınızı koruyacak pratik hukuki tüyolar ve Yargıtay emsal kararları.
+          Kira sözleşmelerinde haklarınızı koruyacak 20 pratik hukuki tüyo ve Yargıtay emsal kararları.
         </Text>
 
         {/* Filter Pills */}

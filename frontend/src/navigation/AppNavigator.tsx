@@ -8,7 +8,9 @@ import { SelectedFile, UploadDropzone } from "../components/UploadDropzone";
 import { AnalysisResultScreen } from "../screens/AnalysisResultScreen";
 import { DidYouKnowScreen } from "../screens/DidYouKnowScreen";
 import { HomeScreen } from "../screens/HomeScreen";
+import { LegalDisclaimerScreen } from "../screens/LegalDisclaimerScreen";
 import { LegislationScreen } from "../screens/LegislationScreen";
+import { OnboardingScreen } from "../screens/OnboardingScreen";
 import { UploadProcessingScreen } from "../screens/UploadProcessingScreen";
 import { ContractAnalysisData } from "../services/contractAnalysisService";
 import { colors } from "../tokens/colors";
@@ -16,7 +18,7 @@ import { radius } from "../tokens/radius";
 import { spacing } from "../tokens/spacing";
 import { typography } from "../tokens/typography";
 
-export type RootScreen = "Home" | "UploadModal" | "Processing" | "AnalysisResult";
+export type RootScreen = "Home" | "UploadModal" | "Processing" | "AnalysisResult" | "Onboarding" | "Disclaimer";
 export type MainTab = "scanner" | "legislation" | "didYouKnow";
 
 export const AppNavigator: React.FC = () => {
@@ -43,6 +45,22 @@ export const AppNavigator: React.FC = () => {
     setCurrentScreen("Home");
     setActiveTab("scanner");
   };
+
+  const navigateToOnboarding = () => {
+    setCurrentScreen("Onboarding");
+  };
+
+  const navigateToDisclaimer = () => {
+    setCurrentScreen("Disclaimer");
+  };
+
+  if (currentScreen === "Onboarding") {
+    return <OnboardingScreen onFinish={navigateToDisclaimer} />;
+  }
+
+  if (currentScreen === "Disclaimer") {
+    return <LegalDisclaimerScreen onAccept={navigateToHome} />;
+  }
 
   if (currentScreen === "Processing") {
     return (
@@ -95,6 +113,7 @@ export const AppNavigator: React.FC = () => {
               setCurrentAnalysis(undefined);
               setCurrentScreen("AnalysisResult");
             }}
+            onNavigateToOnboarding={navigateToOnboarding}
           />
         )}
         {activeTab === "legislation" && <LegislationScreen />}

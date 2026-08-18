@@ -1,0 +1,50 @@
+Field,CharacterCount,Content
+"Uygulama Adı (Title)","21","Kira Sözleşme Mevzuat"
+"Kısa Açıklama (Short Description)","79","Yapay zeka ile kira sözleşmesi analizi, TBK mevzuatı, risk skoru ve PDF rapor."
+"Uzman Açıklama (Full Description)","3240","⚖️ Kira Sözleşme Mevzuat — Yapay Zeka Destekli Kira Sözleşmesi Analiz ve Hukuk Denetim Platformu
+
+Ev kiralarken veya mülkünüzü kiraya verirken sözleşmedeki gizli tuzaklardan, yasalara aykırı maddelerden ve fahiş cezai şartlardan korunmak artık çok kolay!
+
+Kira Sözleşme Mevzuat; konut ve işyeri kira sözleşmelerinizi 6098 sayılı Türk Borçlar Kanunu (TBK), Hukuk Muhakemeleri Kanunu (HMK) ve Vergi Usul Kanunu (VUK) standartlarında saniyeler içinde denetleyen akıllı Legal-Tech asistanınızdır.
+
+🚀 ÖNE ÇIKAN TEMEL ÖZELLİKLER:
+
+📄 Çoklu Belge Desteği & Akıllı Ayrıştırıcı
+• Word (.docx), PDF veya metin yapıştırarak sözleşmenizi saniyeler içinde yükleyin.
+• 30'dan fazla maddeyi (Kira Bedeli, Depozito, Tahliye, Cezai Şart vb.) tek tek bağımsız olarak ayıklar ve analiz eder.
+
+🧠 6098 Sayılı TBK Uyumlu Yapay Zeka (Local RAG)
+• Sıradan sohbet botlarının aksine halüsinasyon görmez; her maddeyi doğrudan resmi kanun maddesiyle eşleştirir.
+• TBK m. 344 (Kira Artış Sınırı ve TÜFE Tavanı)
+• TBK m. 346 (Kiracı Aleyhine Cezai Şart ve Muacceliyet Yasağı)
+• TBK m. 342 (Depozito 3 Ay Sınırı ve Vadeli Banka Bloke Hesabı)
+• TBK m. 352 (Geçersiz Tahliye Taahhütnamesi Denetimi)
+• TBK m. 301 & 317 (Kombi, Çatı, Asansör ve Esaslı Masraf Ayrımı)
+• TBK m. 120 (Fahiş Faiz Yasağı) ve TBK m. 27 (Kesin Hükümsüzlük)
+
+🎯 Dinamik Risk Puanı (0 - 100) & Renkli Etiketler
+• Sözleşmenizin genel risk durumunu (Güvenli, Dikkat/Uyarı, Yüksek Risk) anında görün.
+• Maddeleri risk seviyesine göre tek dokunuşla filtreleyin.
+
+✍️ Halk Dilinde Açıklama ve Düzeltme Önerileri
+• Karmaşık hukuk dilini herkesin anlayabileceği sade bir dille açıklar.
+• Hukuka aykırı maddeler için sözleşmenize ekleyebileceğiniz yasal revizyon şablonları sunar.
+
+⚖️ Tıklanabilir Resmi Kanun Maddeleri
+• Her maddedeki kanun atfına dokunarak resmi kanun metnine ve Mevzuat.gov.tr doğrudan bağlantısına ulaşın.
+
+📑 Profesyonel PDF & HTML Denetim Raporu İndir
+• İnceleme sonucunu tek tıkla A4 formatında renkli etiketli bir hukuki denetim raporu olarak cihazınıza indirin; WhatsApp, E-posta veya Google Drive ile paylaşın.
+
+💡 Biliyor muydunuz? (20+ Kapsamlı Kira Rehberi)
+• 5 yıllık kira tespit davası, 10 yıllık tahliye kuralı, evcil hayvan hakları, boya-badana zorunluluğu, iki haklı ihtar ve demirbaş aidatlarına dair 20 ayrı pratik hukuki tüyo!
+
+🔒 GİZLİLİK VE %100 KVKK GÜVENCESİ:
+• Sözleşmeleriniz merkezi hiçbir sunucuya kaydedilmez.
+• T.C. Kimlik No, İsim, Telefon ve IBAN bilgileriniz cihaz içinde otomatik olarak maskelenir.
+
+📌 YASAL UYARI:
+Bu uygulama, 1136 sayılı Avukatlık Kanunu kapsamında resmi bir avukatlık veya hukuki danışmanlık hizmeti sunmamaktadır. Üretilen tüm analizler 6098 sayılı Türk Borçlar Kanunu standartlarında tamamen ön bilgilendirme ve rehberlik amaçlıdır.
+
+Geliştirici: VirelonSoft
+İletişim: muhammetatmaca79@gmail.com"

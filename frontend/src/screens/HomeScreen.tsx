@@ -15,8 +15,10 @@ import {
   Crown,
   FileSearch,
   FileText,
+  HelpCircle,
   Lightbulb,
   Scale,
+  ShieldAlert,
   Sparkles,
   UploadCloud,
 } from "lucide-react-native";
@@ -34,11 +36,13 @@ import { typography } from "../tokens/typography";
 export interface HomeScreenProps {
   onNavigateToUpload: () => void;
   onNavigateToAnalysis: (id: string) => void;
+  onNavigateToOnboarding?: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigateToUpload,
   onNavigateToAnalysis,
+  onNavigateToOnboarding,
 }) => {
   const [paywallVisible, setPaywallVisible] = useState(false);
   const [latestAnalysis, setLatestAnalysis] = useState<ContractAnalysisData | null>(null);
@@ -71,20 +75,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <Text style={styles.logoText}>KiraAI</Text>
           </View>
 
-          {/* User Avatar with PRO Badge */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Kullanıcı Profili ve PRO Durumu"
-            onPress={() => setPaywallVisible(true)}
-            style={styles.avatarContainer}
-          >
-            <View style={styles.avatarCircle}>
-              <Text style={styles.avatarInitials}>MK</Text>
-            </View>
-            <View style={styles.proCrownBadge}>
-              <Crown size={8} color="#FFFFFF" />
-            </View>
-          </Pressable>
+          {/* Right Header Actions: ? Help & User Avatar */}
+          <View style={styles.headerRightActions}>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={styles.helpIconButton}
+              onPress={onNavigateToOnboarding}
+              accessibilityLabel="Uygulama Rehberi ve Onboarding"
+            >
+              <HelpCircle size={22} color={colors.brand.primary.light} />
+            </TouchableOpacity>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Kullanıcı Profili ve PRO Durumu"
+              onPress={() => setPaywallVisible(true)}
+              style={styles.avatarContainer}
+            >
+              <View style={styles.avatarCircle}>
+                <Text style={styles.avatarInitials}>MK</Text>
+              </View>
+              <View style={styles.proCrownBadge}>
+                <Crown size={8} color="#FFFFFF" />
+              </View>
+            </Pressable>
+          </View>
         </View>
 
         {/* 2. Hero Score Section */}
@@ -198,6 +213,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </>
           )}
         </View>
+
+        {/* Legal Disclaimer Footer Card */}
+        <View style={styles.disclaimerFooterCard}>
+          <ShieldAlert size={16} color="#DC2626" />
+          <Text style={styles.disclaimerFooterText}>
+            📌 YASAL BİLGİLENDİRME: Bu platform 1136 sayılı Avukatlık Kanunu kapsamında resmi hukuki danışmanlık hizmeti sunmamaktadır. Üretilen tüm analiz ve öneriler 6098 sayılı Türk Borçlar Kanunu standartlarında tamamen ön bilgilendirme amaçlıdır.
+          </Text>
+        </View>
       </ScrollView>
 
       {/* Paywall BottomSheet */}
@@ -252,6 +275,19 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.brand.primary.light,
     letterSpacing: -0.5,
+  },
+  headerRightActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.scale.sm,
+  },
+  helpIconButton: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.full,
+    backgroundColor: "rgba(37, 99, 235, 0.08)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   avatarContainer: {
     position: "relative",
@@ -403,5 +439,25 @@ const styles = StyleSheet.create({
     fontSize: typography.scale.body_s.sizePx,
     color: colors.brand.primary.light,
     fontWeight: "600",
+  },
+  disclaimerFooterCard: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.scale.xs,
+    backgroundColor: "#FEF2F2",
+    borderRadius: radius.md,
+    padding: spacing.scale.sm,
+    marginHorizontal: spacing.scale.lg,
+    marginTop: spacing.scale.lg,
+    borderWidth: 1,
+    borderColor: "rgba(220, 38, 38, 0.15)",
+  },
+  disclaimerFooterText: {
+    flex: 1,
+    fontFamily: typography.fontFamily.sans,
+    fontSize: 11,
+    color: "#991B1B",
+    lineHeight: 16,
+    fontWeight: "500",
   },
 });
