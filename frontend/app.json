@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "KiraAI",
-    "slug": "kiraai",
+    "name": "Kira Sözleşme Tarayıcı",
+    "slug": "kira-sozlesme-tarayici",
     "version": "2.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -14,10 +14,10 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.kiraai.app"
+      "bundleIdentifier": "com.virelon.kiraai"
     },
     "android": {
-      "package": "com.kiraai.app",
+      "package": "com.virelon.kiraai",
       "adaptiveIcon": {
         "backgroundColor": "#FAFAFA"
       },

@@ -1,4 +1,4 @@
-package com.kiraai.app
+package com.virelon.kiraai
 
 import android.app.Application
 import android.content.res.Configuration

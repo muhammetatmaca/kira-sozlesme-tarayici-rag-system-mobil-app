@@ -1,4 +1,4 @@
-package com.kiraai.app
+package com.virelon.kiraai
 
 import android.os.Build
 import android.os.Bundle
