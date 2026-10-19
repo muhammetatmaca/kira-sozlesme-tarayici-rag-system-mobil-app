@@ -2,8 +2,8 @@
   "expo": {
     "name": "Kira Sözleşme Mevzuat",
     "slug": "kira-sozlesme-mevzuat",
-    "version": "2.0.0",
-    "orientation": "portrait",
+    "version": "2.0.7",
+    "orientation": "default",
     "userInterfaceStyle": "automatic",
     "splash": {
       "resizeMode": "contain",
@@ -18,6 +18,8 @@
     },
     "android": {
       "package": "com.virelon.kiraai",
+      "compileSdkVersion": 36,
+      "targetSdkVersion": 36,
       "adaptiveIcon": {
         "backgroundColor": "#FAFAFA"
       },
@@ -25,8 +27,12 @@
         "READ_EXTERNAL_STORAGE",
         "WRITE_EXTERNAL_STORAGE",
         "INTERNET"
-      ]
+      ],
+      "versionCode": 8
     },
-    "plugins": []
+    "plugins": [
+      "expo-sharing",
+      "expo-status-bar"
+    ]
   }
 }

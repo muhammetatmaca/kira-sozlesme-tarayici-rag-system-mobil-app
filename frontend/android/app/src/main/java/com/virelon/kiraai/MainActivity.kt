@@ -10,13 +10,24 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 
 import expo.modules.ReactActivityDelegateWrapper
 
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
+
 class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Edge-to-edge support for Android 15+
+    enableEdgeToEdge()
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+
     // Set the theme to AppTheme BEFORE onCreate to support
     // coloring the background, status bar, and navigation bar.
     // This is required for expo-splash-screen.
-    setTheme(R.style.AppTheme);
+    setTheme(R.style.AppTheme)
     super.onCreate(null)
+  }
+
+  override fun onTrimMemory(level: Int) {
+    super.onTrimMemory(level)
   }
 
   /**

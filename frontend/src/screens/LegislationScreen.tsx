@@ -5,7 +5,6 @@ import {
   FlatList,
   Linking,
   Platform,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
@@ -58,7 +57,7 @@ export const LegislationScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base }]}>
+    <View style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base }]}>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: themeColors.surface.l3_overlay, borderBottomColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
         <View style={styles.titleRow}>
@@ -134,14 +133,14 @@ export const LegislationScreen: React.FC = () => {
           );
         }}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 28) + 8 : 0,
+    paddingTop: 0,
   },
   header: {
     paddingHorizontal: spacing.scale.lg,

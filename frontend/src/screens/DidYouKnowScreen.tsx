@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import {
   FlatList,
   Platform,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
@@ -230,7 +229,7 @@ export const DidYouKnowScreen: React.FC = () => {
   });
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base }]}>
+    <View style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base }]}>
       {/* Header */}
       <View style={[styles.header, { backgroundColor: themeColors.surface.l3_overlay, borderBottomColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
         <View style={styles.titleRow}>
@@ -304,7 +303,7 @@ export const DidYouKnowScreen: React.FC = () => {
           </View>
         )}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -312,7 +311,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.surface.l0_base.light,
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 28) + 8 : 0,
+    paddingTop: 0,
   },
   header: {
     paddingHorizontal: spacing.scale.lg,

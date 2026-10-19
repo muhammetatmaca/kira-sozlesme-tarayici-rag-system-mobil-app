@@ -180,3 +180,5 @@ KiraAI-*.apk
 .env
 .env.local
 .env.*.local
+
+keystore_base64.txt

@@ -4,13 +4,13 @@ import React, { useState } from "react";
 import {
   Dimensions,
   Platform,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ArrowLeft,
   ArrowRight,
@@ -282,6 +282,7 @@ const ONBOARDING_SLIDES: OnboardingSlide[] = [
 
 export const OnboardingScreen: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
   const { isDark, themeColors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleNext = async () => {
@@ -307,7 +308,7 @@ export const OnboardingScreen: React.FC<{ onFinish: () => void }> = ({ onFinish 
   const slide = ONBOARDING_SLIDES[currentIndex];
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base }]}>
+    <View style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
       {/* Top Header */}
       <View style={styles.topHeader}>
         <View style={[styles.stepCounterBadge, { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : colors.surface.inset.light }]}>
@@ -384,7 +385,7 @@ export const OnboardingScreen: React.FC<{ onFinish: () => void }> = ({ onFinish 
           <ArrowRight size={18} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -392,7 +393,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.surface.l0_base.light,
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 28) + 8 : 0,
+    paddingTop: 0,
   },
   topHeader: {
     flexDirection: "row",

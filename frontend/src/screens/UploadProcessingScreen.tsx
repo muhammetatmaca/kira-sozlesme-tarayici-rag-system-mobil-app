@@ -3,13 +3,13 @@
 import React, { useEffect, useState } from "react";
 import {
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as FileSystem from "expo-file-system";
 import {
   BookOpen,
@@ -52,6 +52,7 @@ export const UploadProcessingScreen: React.FC<UploadProcessingScreenProps> = ({
   selectedFile = { name: "kira_sozlesmesi.pdf", uri: "", size: 1024 * 350 },
   onProcessingComplete,
 }) => {
+  const insets = useSafeAreaInsets();
   const [activeStep, setActiveStep] = useState<number>(1);
   const [tipIndex, setTipIndex] = useState<number>(0);
 
@@ -170,7 +171,7 @@ export const UploadProcessingScreen: React.FC<UploadProcessingScreenProps> = ({
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={[styles.safeArea, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
@@ -269,7 +270,7 @@ export const UploadProcessingScreen: React.FC<UploadProcessingScreenProps> = ({
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.surface.l0_base.light,
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 28) + 4 : 0,
+    paddingTop: 0,
   },
   scrollContainer: {
     padding: spacing.scale.lg,

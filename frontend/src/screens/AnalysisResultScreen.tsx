@@ -4,12 +4,12 @@ import React, { useState } from "react";
 import {
   FlatList,
   Platform,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, FileDown, MessageSquare, Share2 } from "lucide-react-native";
 import { Button } from "../components/Button";
 import { ContractClauseCard } from "../components/ContractClauseCard";
@@ -38,6 +38,7 @@ export const AnalysisResultScreen: React.FC<AnalysisResultScreenProps> = ({
   onNavigateBack,
   onDownloadPdf,
 }) => {
+  const insets = useSafeAreaInsets();
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [toastVisible, setToastVisible] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -122,7 +123,7 @@ export const AnalysisResultScreen: React.FC<AnalysisResultScreenProps> = ({
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={[styles.safeArea, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 12) }]}>
       {/* 1. Sticky Header Zone */}
       <View style={styles.stickyHeader}>
         <Button
@@ -211,7 +212,7 @@ export const AnalysisResultScreen: React.FC<AnalysisResultScreenProps> = ({
         message="PDF analiz raporu başarıyla indirildi."
         onDismiss={() => setToastVisible(false)}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -221,8 +222,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface.l0_base.light,
   },
   stickyHeader: {
-    height: Platform.OS === "android" ? 64 + (StatusBar.currentHeight || 28) : 64,
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 28) : 0,
+    height: 60,
+    paddingTop: 0,
     paddingHorizontal: spacing.scale.lg,
     backgroundColor: colors.surface.l3_overlay.light,
     borderBottomWidth: 1,

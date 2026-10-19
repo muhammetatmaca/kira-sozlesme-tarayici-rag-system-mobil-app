@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import {
   Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -69,7 +68,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const themeMode = isDark ? "dark" : "light";
 
   return (
-    <SafeAreaView style={[styles.safeArea, isDark && { backgroundColor: colors.surface.l0_base.dark }]}>
+    <View style={[styles.safeArea, isDark && { backgroundColor: colors.surface.l0_base.dark }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         bounces={true}
@@ -264,7 +263,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </View>
         </View>
       </BottomSheet>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -281,7 +280,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: spacing.scale.lg,
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 28) + 12 : spacing.scale.md,
+    paddingTop: spacing.scale.sm,
     paddingBottom: spacing.scale.sm,
   },
   logoRow: {

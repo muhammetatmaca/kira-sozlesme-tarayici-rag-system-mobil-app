@@ -1,7 +1,6 @@
-// Source: frontend.yaml → navigation.AppNavigator (Tab Navigation + First-Launch Onboarding Guard + Dark Mode)
-
 import React, { useEffect, useState } from "react";
-import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, BookOpen, FileText, Lightbulb } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Button } from "../components/Button";
@@ -25,6 +24,7 @@ export type MainTab = "scanner" | "legislation" | "didYouKnow";
 
 export const AppNavigator: React.FC = () => {
   const { isDark, themeColors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [currentScreen, setCurrentScreen] = useState<RootScreen>("Onboarding");
   const [activeTab, setActiveTab] = useState<MainTab>("scanner");
   const [selectedFile, setSelectedFile] = useState<SelectedFile | undefined>(undefined);
@@ -117,7 +117,7 @@ export const AppNavigator: React.FC = () => {
 
   if (currentScreen === "UploadModal") {
     return (
-      <SafeAreaView style={[styles.uploadModalContainer, { backgroundColor: themeColors.surface.l0_base }]}>
+      <View style={[styles.uploadModalContainer, { backgroundColor: themeColors.surface.l0_base, paddingTop: Math.max(insets.top, 16), paddingBottom: Math.max(insets.bottom, 16) }]}>
         <View style={styles.uploadHeader}>
           <Button
             variant="ghost"
@@ -134,12 +134,12 @@ export const AppNavigator: React.FC = () => {
             onFilePicked={handleFilePicked}
           />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.mainContainer, { backgroundColor: themeColors.surface.l0_base }]}>
+    <View style={[styles.mainContainer, { backgroundColor: themeColors.surface.l0_base, paddingTop: insets.top }]}>
       <View style={styles.screenContent}>
         {activeTab === "scanner" && (
           <HomeScreen
@@ -156,7 +156,16 @@ export const AppNavigator: React.FC = () => {
       </View>
 
       {/* Bottom Navigation Bar */}
-      <View style={[styles.bottomTabBar, { backgroundColor: themeColors.surface.l3_overlay, borderTopColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)" }]}>
+      <View
+        style={[
+          styles.bottomTabBar,
+          {
+            backgroundColor: themeColors.surface.l3_overlay,
+            borderTopColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)",
+            paddingBottom: Math.max(insets.bottom, 10),
+          },
+        ]}
+      >
         <TouchableOpacity
           style={styles.tabButton}
           activeOpacity={0.8}
@@ -217,7 +226,7 @@ export const AppNavigator: React.FC = () => {
           </Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

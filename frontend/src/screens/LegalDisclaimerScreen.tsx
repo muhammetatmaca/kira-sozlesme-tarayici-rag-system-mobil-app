@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import {
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AlertTriangle, Check, FileText, Scale, ShieldAlert } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTheme } from "../context/ThemeContext";
@@ -25,6 +25,7 @@ export interface LegalDisclaimerScreenProps {
 
 export const LegalDisclaimerScreen: React.FC<LegalDisclaimerScreenProps> = ({ onAccept }) => {
   const { isDark, themeColors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [isChecked, setIsChecked] = useState(false);
 
   const handleConfirm = async () => {
@@ -34,7 +35,7 @@ export const LegalDisclaimerScreen: React.FC<LegalDisclaimerScreenProps> = ({ on
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base }]}>
+    <View style={[styles.safeArea, { backgroundColor: themeColors.surface.l0_base, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }]}>
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
@@ -105,7 +106,7 @@ export const LegalDisclaimerScreen: React.FC<LegalDisclaimerScreenProps> = ({ on
           <Text style={styles.acceptButtonText}>Kabul Ediyorum ve Başla</Text>
         </TouchableOpacity>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.surface.l0_base.light,
-    paddingTop: Platform.OS === "android" ? (StatusBar.currentHeight || 28) + 8 : 0,
+    paddingTop: 0,
   },
   scrollContainer: {
     padding: spacing.scale.lg,
